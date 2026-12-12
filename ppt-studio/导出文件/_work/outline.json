@@ -1,0 +1,170 @@
+{
+  "project": "关于民航运行控制数字化转型的分享",
+  "preset": "tech_deepblue",
+  "style": {
+    "profile": {
+      "pages": 8,
+      "data_pages": 0,
+      "structure_pages": 0,
+      "has_media": false,
+      "formality": "client"
+    },
+    "decisions": {
+      "D1": {
+        "value": "deep_navy",
+        "reason": "模版锁定"
+      },
+      "D2": {
+        "value": "deep_dual",
+        "reason": "模版锁定"
+      },
+      "D3": {
+        "value": "glow",
+        "reason": "模版锁定"
+      },
+      "D4": {
+        "value": "rounded",
+        "reason": "模版锁定"
+      },
+      "D5": {
+        "value": "big_number",
+        "reason": "模版锁定"
+      },
+      "D6": {
+        "value": [
+          "doughnut",
+          "bar"
+        ],
+        "reason": "无独立图表页，保留模版默认"
+      },
+      "D7": {
+        "value": "restrained",
+        "reason": "按模版默认装饰密度"
+      },
+      "D8": {
+        "value": [
+          "geometric"
+        ],
+        "reason": "未提供位图素材，用几何装饰"
+      },
+      "D9": {
+        "value": "preset_only",
+        "reason": "默认不加翻页动效层"
+      }
+    }
+  },
+  "deck_title": "关于民航运行控制数字化转型的分享",
+  "slides": [
+    {
+      "id": "slide-1",
+      "title": "关于民航运行控制数字化转型的分享",
+      "layout": "cover",
+      "tag": "运行控制团队",
+      "subtitle": "运行控制团队"
+    },
+    {
+      "id": "slide-2",
+      "title": "背景与目标",
+      "layout": "content",
+      "cards": [
+        {
+          "label": "要点 1",
+          "value": "01",
+          "desc": "说明本次演示要解决的问题"
+        },
+        {
+          "label": "要点 2",
+          "value": "02",
+          "desc": "明确受众与期望达成的结论"
+        },
+        {
+          "label": "要点 3",
+          "value": "03",
+          "desc": "给出后续内容的结构地图"
+        }
+      ]
+    },
+    {
+      "id": "slide-3",
+      "title": "对比 1",
+      "layout": "comparison",
+      "left": {
+        "title": "现状 / 方案 A",
+        "items": [
+          "（此处待补充实际内容）"
+        ]
+      },
+      "right": {
+        "title": "改进 / 方案 B",
+        "items": [
+          "待补充"
+        ]
+      }
+    },
+    {
+      "id": "slide-4",
+      "title": "核心内容 2",
+      "layout": "content",
+      "cards": [
+        {
+          "label": "要点 1",
+          "value": "01",
+          "desc": "（此处待补充实际内容）"
+        }
+      ]
+    },
+    {
+      "id": "slide-5",
+      "title": "对比 3",
+      "layout": "comparison",
+      "left": {
+        "title": "现状 / 方案 A",
+        "items": [
+          "（此处待补充实际内容）"
+        ]
+      },
+      "right": {
+        "title": "改进 / 方案 B",
+        "items": [
+          "待补充"
+        ]
+      }
+    },
+    {
+      "id": "slide-6",
+      "title": "核心内容 4",
+      "layout": "content",
+      "cards": [
+        {
+          "label": "要点 1",
+          "value": "01",
+          "desc": "（此处待补充实际内容）"
+        }
+      ]
+    },
+    {
+      "id": "slide-7",
+      "title": "对比 5",
+      "layout": "comparison",
+      "left": {
+        "title": "现状 / 方案 A",
+        "items": [
+          "（此处待补充实际内容）"
+        ]
+      },
+      "right": {
+        "title": "改进 / 方案 B",
+        "items": [
+          "待补充"
+        ]
+      }
+    },
+    {
+      "id": "slide-8",
+      "title": "小结与行动建议",
+      "layout": "closing",
+      "subtitle": "谢谢",
+      "contact": ""
+    }
+  ]
+}

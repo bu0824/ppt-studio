@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PPT 工坊 · 网页创作工作台</title>
+<style>
+/* === 设计系统 === */
+:root{
+  --bg:#0d1422; --panel:#151f30; --panel2:#1e2a3e; --input:#25334a;
+  --fg:#f2f6fc; --muted:#94a3b8; --acc:#22d3ee; --acc2:#818cf8;
+  --ok:#34d399; --warn:#fbbf24; --border:#2b3b55;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:13px/1.6 "Microsoft YaHei","PingFang SC",sans-serif;overflow:hidden}
+button,input,textarea,select{font-family:inherit}
+button{cursor:pointer}
+/* === 顶栏 === */
+.top{height:62px;background:var(--panel);display:flex;align-items:center;padding:0 20px;border-bottom:1px solid var(--border)}
+.logo{font-size:20px;font-weight:700;letter-spacing:.02em}
+.logo small{display:block;color:var(--acc);font-size:9px;letter-spacing:.18em;font-weight:500}
+.steps{display:flex;gap:26px;margin-left:52px}
+.step{padding:6px 12px;color:var(--muted);border-radius:8px;cursor:pointer;font-weight:600;transition:color .15s,background .15s}
+.step:hover{color:var(--fg)}
+.step.on{color:var(--acc);background:#0d2230}
+.badge{margin-left:auto;color:var(--muted);font-size:11px}
+/* === 三栏 === */
+.wrap{display:grid;grid-template-columns:236px 1fr 286px;height:calc(100vh - 96px)}
+.left,.right{background:var(--panel);overflow-y:auto;padding:14px}
+.left{border-right:1px solid var(--border)} .right{border-left:1px solid var(--border)}
+.center{overflow-y:auto;padding:22px 28px;background:var(--bg)}
+.center-inner{max-width:1180px;margin:0 auto}
+h2{font-size:18px;margin:0 0 16px}
+h3{font-size:12px;color:var(--muted);margin:18px 0 8px;text-transform:uppercase;letter-spacing:.08em}
+/* === 能力卡片 === */
+.cap{display:flex;gap:9px;align-items:flex-start;padding:10px;margin-bottom:7px;background:var(--panel2);border:1px solid transparent;border-radius:10px;cursor:pointer;transition:border-color .15s,transform .15s,box-shadow .15s}
+.cap:hover{border-color:var(--border);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.cap.sel{border-color:var(--acc);background:#122637}
+.cap input{margin-top:3px;accent-color:var(--acc)}
+.cap b{display:block;font-size:12px}
+.cap span{display:block;font-size:10px;color:var(--muted);line-height:1.4}
+.cap .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
+/* === 表单 === */
+textarea,input[type=text],select{width:100%;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;outline:none;transition:border-color .15s}
+textarea:focus,input:focus,select:focus{border-color:var(--acc)}
+textarea{resize:vertical}
+.row{display:flex;gap:14px;margin:16px 0;flex-wrap:wrap}
+.row>div{min-width:150px}
+.btn{background:var(--acc);color:#06121e;border:0;border-radius:8px;padding:10px 18px;font-weight:700;margin-right:10px;transition:transform .15s,filter .15s,box-shadow .15s}
+.btn.ghost{background:var(--panel2);color:var(--fg);border:1px solid var(--border)}
+.btn.plain{background:var(--panel2);color:var(--fg);border:1px solid var(--border)}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px);box-shadow:0 5px 14px rgba(34,211,238,.22)}
+/* === 面板 === */
+.page{display:none}.page.on{display:block}
+.brief{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px;color:var(--muted);white-space:pre-wrap;font-size:12px;min-height:200px}
+/* === 大纲 === */
+.outline-grid{display:grid;grid-template-columns:300px 1fr;gap:18px}
+.list{background:var(--input);border-radius:10px;padding:8px;height:420px;overflow:auto}
+.item{padding:8px 10px;border-radius:5px;cursor:pointer;margin-bottom:3px;color:var(--muted)}
+.item:hover,.item.on{background:var(--panel2);color:var(--fg)}
+/* === 预览 === */
+.stage{aspect-ratio:16/9;background:#0a1020;border:1px solid var(--border);border-radius:12px;overflow:hidden;position:relative;padding:5% 6%;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.stage .kicker{color:var(--acc);font-size:12px;letter-spacing:.2em;margin:0 0 3%}
+.stage h1{font-size:clamp(24px,4.2vw,58px);line-height:1.08;margin:0 0 4%}
+.stage li{font-size:clamp(13px,1.5vw,22px);color:#aab8d0;margin:1.4vh 0}
+.files{background:var(--input);border-radius:10px;padding:8px;min-height:120px;font-size:11px;word-break:break-all}
+.files div{padding:5px;border-bottom:1px solid var(--border);cursor:pointer}
+.files div:hover{color:var(--acc)}
+/* === 日志 === */
+.logs{background:#0a1020;border-radius:10px;padding:10px;height:340px;overflow:auto;font:11px/1.5 Consolas,monospace;color:var(--muted)}
+.logs div{margin-bottom:3px}
+.status{height:34px;background:var(--panel);border-top:1px solid var(--border);display:flex;align-items:center;padding:0 20px;color:var(--muted);font-size:11px}
+/* === 响应式 === */
+@media(max-width:1100px){.wrap{grid-template-columns:200px 1fr}.right{display:none}.outline-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">PPT 工坊<small>CREATE · ROUTE · RENDER</small></div>
+  <div class="steps" id="steps">
+    <div class="step on" data-i="0">① 需求</div><div class="step" data-i="1">② 大纲</div>
+    <div class="step" data-i="2">③ 生成</div><div class="step" data-i="3">④ 交付</div>
+  </div>
+  <div class="badge">网页便携版 · 内置创作引擎 · 完整 Skill 渲染请用 EXE 版</div>
+</div>
+<div class="wrap">
+  <div class="left" id="caps"></div>
+  <div class="center"><div class="center-inner">
+    <div class="page on" id="p0">
+      <h2>一句话需求</h2>
+      <textarea id="req" rows="4">做一份关于民航运行控制数字化转型的分享，面向运行控制团队，用于内部培训</textarea>
+      <h3>原始素材（可选：粘贴文档 / 大纲 / 笔记）</h3>
+      <textarea id="src" rows="6" placeholder="粘贴你的原始内容，会按空行/句子切分进入各页"></textarea>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap">
+        <input type="file" id="matfile" multiple accept=".md,.txt,.png,.jpg,.jpeg,.bmp,.gif,.webp,.docx,.pdf,.pptx" style="display:none">
+        <button id="matbtn" type="button">+ 添加素材（文件 / 图片）</button>
+        <span id="matinfo" style="font-size:12px;color:#8899b5"></span>
+      </div>
+      <div class="row">
+        <div><h3>页数</h3><select id="pages"><option>5</option><option>6</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select></div>
+        <div><h3>信息密度</h3><select id="density"><option>演讲型 · 大字少字</option><option>阅读型 · 内容详实</option></select></div>
+        <div style="flex:1"><h3>模板（84 套 · 可智能匹配）</h3><select id="style"><option>自动识别 / 智能匹配</option></select></div><div><h3>动态氛围背景</h3><select id="ambient"><option value="none">无氛围</option><option value="nebula">银河光带</option><option value="aurora">极光流动</option><option value="grid">科技网格</option><option value="particles">粒子聚散</option><option value="starfield">深空星野</option></select></div><div><h3>时间轴</h3><select id="timeline"><option value="0">手动翻页</option><option value="2">自动播放</option></select></div>
+      </div>
+      <button class="btn ghost" onclick="analyze()">① 解析需求</button>
+      <button class="btn ghost" onclick="matchRecipe()">智能匹配要素</button>
+      <button class="btn ghost" onclick="genDNA()">生成设计基因</button>
+      <button class="btn plain" onclick="document.getElementById('imp').click()">导入大纲 JSON/MD</button>
+      <input type="file" id="imp" accept=".json,.md,.txt" style="display:none" onchange="importDeck(event)">
+      <button class="btn" onclick="create()">② 智能创作 →</button>
+      <h3>要素匹配报告</h3><div class="brief" id="recipe" style="min-height:80px">点「智能匹配要素」：按需求与内容自动匹配模板 / 版式配比 / 图表 / 装饰密度 / 字体 / 转场 / 素材策略，并给出依据。</div>
+      <div class="card" style="margin-top:10px">
+        <h3>设计基因 · 10 维（Pinterest 式匹配）</h3>
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <canvas id="geneCanvas" width="220" height="220" style="background:#080d18;border-radius:8px;flex:none"></canvas>
+          <div class="brief" id="geneReport" style="flex:1;min-height:180px">点「生成设计基因」：从需求提炼 10 维基因（含科技感），再匹配模板 / 框架 / 动效 / 元素插入方式 / 结构 / 交互。科技感会落到动画与插入方式：低→渐隐渐显，中→扫描线揭示，高→故障闪现/打字机/全息浮现/数据流入场。</div>
+        </div>
+      </div>
+      <h3>路由与解析</h3><div class="brief" id="brief">点击「解析需求」查看结构化 brief 与命中的 Skill 能力。</div>
+    </div>
+    <div class="page" id="p1">
+      <h2>叙事大纲（可编辑）</h2>
+      <div class="outline-grid">
+        <div class="list" id="olist"></div>
+        <div>
+          <h3>页标题</h3><input type="text" id="etitle">
+          <h3>内容（每行一条）</h3><textarea id="ebody" rows="12"></textarea>
+          <button class="btn ghost" style="margin-top:10px" onclick="savePage()">保存本页</button>
+          <h3>改写指令（自然语言）</h3>
+          <input type="text" id="rw" value="改成 5 页阅读型，强调风险提示">
+          <button class="btn" style="margin-top:10px" onclick="rewrite()">执行改写</button>
+          <div id="rchange" style="color:var(--ok);margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="page" id="p2">
+      <h2>生成与预览</h2>
+      <div class="stage" id="stage"></div>
+      <h3>产物（点击下载）</h3><div class="files" id="files"></div>
+      <button class="btn" style="margin-top:14px" onclick="create()">重新生成</button>
+      <button class="btn plain" onclick="go(3)">前往交付 →</button>
+    </div>
+    <div class="page" id="p3">
+      <h2>交付</h2>
+      <div class="files" id="files2" style="min-height:180px"></div>
+      <div style="margin-top:18px">
+        <button class="btn ghost" onclick="dlJSON()">导出大纲 JSON</button>
+        <button class="btn ghost" onclick="dlMD()">导出大纲 Markdown</button>
+        <button class="btn" onclick="dlHTML()">导出成品 HTML</button>
+      </div>
+      <div class="brief" style="margin-top:18px">说明：
+· 网页便携版使用内置规则引擎创作，生成零依赖单文件 HTML。
+· EXE 版调用真实 Skill 渲染器（Lewis 可编辑演示 / 归藏 / Frontend Slides），并支持 PPTX、任务包与讲稿。
+· 宝玉 / PPT 大师 / Open Design 在 EXE 版生成任务包，需按说明在对应工具完成。
+· 模板库 84 套：67 套离线可用（含苹果发布会神奇移动转场），17 套 AI 生图样式需 EXE 版 + 联网 Key。
+· 浏览器无法解析 .pptx；请用 EXE 版「导入 PPT / 大纲（换模板）」。</div>
+    </div>
+  </div></div>
+  <div class="right">
+    <h3>运行日志</h3><div class="logs" id="logs"></div>
+    <h3>能力说明</h3><div class="brief" id="capdesc">勾选左侧能力即可穿插多个 Skill。主渲染能力单选，辅助能力可多选。</div>
+  </div>
+</div>
+<div class="status" id="status">就绪 · 网页便携版（内置创作引擎）</div>
+<script>
+/* === 能力注册表（与 EXE 版同源） === */
+const CAPS=[
+ {id:'html_ppt',name:'Lewis 可编辑演示',tag:'全功能引擎',color:'#22D3EE',out:'工作版 HTML（可改字换色/拖拽/画笔）',kw:['可编辑','黑客','终端','科技','霓虹','赛博','图表','仪表盘','默认'],preset:'tech_deepblue'},
+ {id:'guizang',name:'归藏 · 杂志/瑞士风',tag:'视觉风格',color:'#F59E0B',out:'单文件横向翻页 HTML',kw:['杂志','Monocle','人文','瑞士','Swiss','Helvetica','网格','极简','克莱因蓝'],preset:'瑞士·IKB'},
+ {id:'frontend',name:'Frontend Slides',tag:'动效网页',color:'#A78BFA',out:'零依赖单文件 HTML',kw:['动效','演示感','先看预览','反 AI 味','拼贴','大胆配色'],preset:'Neon Cyber'},
+ {id:'baoyu',name:'宝玉 · 整图幻灯片',tag:'AI 生图',color:'#F472B6',out:'逐页生图 prompt（任务包）',kw:['手绘','插画','知识笔记','科普','图解','整图','社媒'],preset:'blueprint',aux:true},
+ {id:'huashu',name:'花叔 Design',tag:'设计评审',color:'#34D399',out:'三方向初稿（需人工确认）',kw:['品牌','高保真','设计方向','甲方模板','评审','三方向'],preset:'三方向门',aux:true},
+ {id:'ppt_master',name:'PPT 创作大师',tag:'原生 PPTX',color:'#60A5FA',out:'brief.md 工作单',kw:['PPTX','Word','PDF','模板填充','演讲备注','工作汇报'],preset:'自动'},
+ {id:'open_design',name:'Open Design 精修',tag:'桌面工作台',color:'#FB923C',out:'MagazineDecks 交接文本',kw:['杂志级','编辑级','设计系统','拖拽','精修','工作台'],preset:'Magazine Decks',aux:true},
+ {id:'prompt_optimizer',name:'PromptOptimizer',tag:'需求优化',color:'#818CF8',out:'结构化 brief',kw:['优化提示词','优化需求','prompt'],preset:'',aux:true}
+];
+const STYLE_ALIAS={'黑客终端':'scifi_neon','终端绿':'scifi_neon','赛博':'scifi_neon','霓虹':'scifi_neon','科技深蓝':'tech_deepblue','咨询':'consulting_tech_dark','商务':'navy_corporate','清新':'green_professional','瑞士':'guizang-swiss','杂志':'guizang-magazine'};
+let outline=null, selected=['html_ppt'], cur=0, files=[];
+const $=id=>document.getElementById(id);
+function log(msg){const d=document.createElement('div');d.textContent='› '+msg;$('logs').appendChild(d);$('logs').scrollTop=1e9}
+function go(n){cur=n;document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('on',i===n));document.querySelectorAll('.step').forEach((s,i)=>s.classList.toggle('on',i===n));if(n===2)renderStage()}
+document.querySelectorAll('.step').forEach(s=>s.onclick=()=>go(+s.dataset.i));
+/* === 能力卡片 === */
+function renderCaps(){
+  const box=$('caps');box.innerHTML='<h3 style="margin-top:0">能力编排（可多选）</h3><div style="color:var(--muted);font-size:11px;margin-bottom:10px">主渲染 + 辅助能力穿插</div>';
+  CAPS.forEach(c=>{
+    const el=document.createElement('div');el.className='cap'+(selected.includes(c.id)?' sel':'');
+    el.innerHTML=`<input type="checkbox" ${selected.includes(c.id)?'checked':''}><div><b><span class="dot" style="background:${c.color}"></span>${c.name}</b><span>${c.out}</span></div>`;
+    el.querySelector('input').onchange=e=>toggle(c.id,e.target.checked);
+    el.onclick=e=>{if(e.target.tagName!=='INPUT'){const cb=el.querySelector('input');cb.checked=!cb.checked;toggle(c.id,cb.checked)}};
+    box.appendChild(el);
+  });
+  const p=document.createElement('div');p.style.cssText='margin-top:14px;color:var(--muted);font-size:11px';p.innerHTML='PromptOptimizer：<span style="color:var(--ok)">可用（EXE 版 MCP 桥接）</span>';box.appendChild(p);
+}
+function toggle(id,on){
+  const c=CAPS.find(x=>x.id===id);
+  if(on&&!c.aux)selected=selected.filter(x=>CAPS.find(y=>y.id===x).aux);
+  if(on&&!selected.includes(id))selected.push(id);
+  if(!on)selected=selected.filter(x=>x!==id);
+  if(!selected.some(x=>!CAPS.find(y=>y.id===x).aux))selected.push('html_ppt');
+  renderCaps();log('能力选择：'+selected.join(' + '));
+}
+/* === 需求解析 === */
+function parseBrief(){
+  const t=$('req').value||'',src=$('src').value||'';
+  let pages=+($('pages').value||8);const m=t.match(/(\d{1,2})\s*(?:页|张)/);if(m)pages=Math.min(30,Math.max(4,+m[1]));
+  let aud=(t.match(/(?:面向|受众|听众)\s*([^，。；,;\n]{2,18})/)||[])[1]||'';
+  let pur=(t.match(/(?:用于|用途|场景)\s*([^，。；,;\n]{2,18})/)||[])[1]||'';
+  let hint=$('style').value==='自动识别'?'':$('style').value;
+  if(!hint)for(const k in STYLE_ALIAS)if(t.includes(k)){hint=k;break}
+  let topic=t.replace(/^(?:帮我|请)?(?:做|生成|制作|写)\s*(?:一份|一个)?/,'').replace(/\d{1,2}\s*页/,'').split(/[，。；\n,;]/)[0].trim()||'未命名演示';
+  const dense=$('density').selectedIndex===1?'high':'low';
+  let main=selected.filter(x=>!CAPS.find(y=>y.id===x).aux);if(!main.length)main=['html_ppt'];
+  const style=hint&&STYLE_ALIAS[hint]?STYLE_ALIAS[hint]:CAPS.find(x=>x.id===main[0]).preset;
+  return {topic,aud,pur,pages,dense,hint,src,main,style};
+}
+function analyze(){
+  const b=parseBrief();
+  $('brief').textContent=`【结构化 brief】\n主题：${b.topic}\n受众：${b.aud||'未指定'}\n用途：${b.pur||'未指定'}\n页数：${b.pages} · 密度：${b.dense}\n风格词：${b.hint||'自动'}\n\n【路由结果】\n主能力：${b.main.join(' + ')}\n预设：${b.style}\n\n【素材】\n${(b.src||'未提供').slice(0,220)}`;
+  log('需求解析完成：'+b.topic);
+}
+/* === 大纲生成 === */
+function splitSrc(s,n){if(!s)return[];let c=s.split(/\n\s*\n|^\s*#{1,3}\s+/m).map(x=>x.trim()).filter(Boolean);if(c.length<2)c=s.split(/[。！？；;]/).map(x=>x.trim()).filter(Boolean);return c.slice(0,n+4)}
+function bullets(chunk,lim){let l=chunk.split(/\n/).map(x=>x.replace(/^\s*[-*•\d.、]\s*/,'').trim()).filter(Boolean);if(l.length<2)l=chunk.split(/[。！？!?；;]/).map(x=>x.trim()).filter(Boolean);l=l.map(x=>x.length>52?x.slice(0,51)+'…':x);return l.slice(0,lim).length?l.slice(0,lim):['（此处待补充实际内容）']}
+function buildOutline(b){
+  const blocks=splitSrc(b.src,b.pages);const per=b.dense==='high'?6:3;const S=[];
+  S.push({type:'cover',title:b.topic,subtitle:b.pur||b.aud||'演示文稿'});
+  if(b.pages>4)S.push({type:'content',title:'背景与目标',bullets:bullets(blocks[0]||'',per)});
+  const bodyN=b.pages-S.length-1;
+  for(let i=0;i<bodyN;i++){
+    const ch=blocks[Math.min(i+1,Math.max(0,blocks.length-1))]||'';const k=(i+S.length)%4;
+    if(k===1&&b.dense==='high')S.push({type:'cards',title:'要点 '+(i+1),cards:bullets(ch,3).map((x,j)=>({title:'维度 '+(j+1),desc:x}))});
+    else if(k===2){const it=bullets(ch,4);S.push({type:'compare',title:'对比 '+(i+1),leftTitle:'现状 / 方案 A',rightTitle:'改进 / 方案 B',left:it.slice(0,2),right:it.slice(2)})}
+    else S.push({type:'content',title:'核心内容 '+(i+1),bullets:bullets(ch,per)});
+  }
+  S.push({type:'closing',title:'小结与行动建议',bullets:[b.topic,b.aud||'结论待确认后填入','下一步：明确责任人与时间节点']});
+  return {title:b.topic,subtitle:'',audience:b.aud,purpose:b.pur,style:b.style,capability:b.main[0],density:b.dense,slides:S.slice(0,b.pages)};
+}
+let MATS=[];
+$('matbtn').onclick=()=>$('matfile').click();
+$('matfile').onchange=async e=>{let docs=0,imgs=0;for(const f of e.target.files){const n=f.name.toLowerCase();if(/\.(png|jpe?g|bmp|gif|webp)$/.test(n)){const d=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});if(!MATS.some(m=>m.name===f.name))MATS.push({name:f.name,data:d});imgs++;}else if(/\.(md|txt)$/.test(n)){const t=await f.text();$('src').value=($('src').value?$('src').value+'\n\n':'')+t;docs++;}else{log('素材 '+f.name+'：网页版支持 md/txt 与图片；docx/pdf/pptx 请用 EXE 版');}}e.target.value='';if(MATS.length){$('matinfo').textContent='图片素材 '+MATS.length+' 张 · 生成时自动插入素材页'}if(docs)log('素材文档 '+docs+' 个：文字已并入素材框');if(imgs)log('素材图片 '+imgs+' 张：将插入素材页');};
+function create(){
+  log('='.repeat(30));log('开始创作流水线');
+  const b=parseBrief();log('① 需求解析：'+b.topic+' / '+b.pages+' 页 / '+b.dense);
+  log('② 能力路由：'+b.main.join(' + '));
+  outline=buildOutline(b);
+  const _amb=document.getElementById('ambient'),_tl=document.getElementById('timeline');if(_amb)outline.ambient=_amb.value;if(_tl)outline.autoplay=+_tl.value;outline.timeline=true;
+  if(DNA&&DNA._c){const c=DNA._c;outline.style=c.t.id;outline.transition=c.trans;outline.insertion=c.insert;outline.keynote=c.t.id.startsWith('keynote');if(c.amb){outline.ambient=c.amb;const ab=document.getElementById('ambient');if(ab)ab.value=c.amb;}
+   if(c.auto!==undefined){outline.autoplay=c.auto;const tb=document.getElementById('timeline');if(tb)tb.value=String(c.auto);}
+   log('③-b 设计基因：转场 '+c.trans+' / 插入 '+c.insert+' / 氛围 '+(c.amb||'none'))}
+  if(MATS.length&&!outline.slides.some(x=>x.type==='image')){const pos=outline.slides.findIndex(x=>x.type==='closing');const news=MATS.map(m=>({type:'image',title:m.name,image:m.data,caption:'素材 · '+m.name.replace(/\.[^.]+$/,'')}));const p2=pos<0?outline.slides.length:pos;outline.slides.splice(p2,0,...news);log('③-c 素材：插入 '+news.length+' 张图片素材页')}
+  log('③ 叙事大纲：'+outline.slides.length+' 页，风格 '+outline.style);
+  log('④ 内置渲染：生成零依赖单文件 HTML');
+  files=[blobHTML(),blobJSON(),blobMD()];
+  renderOutline();renderFiles();go(2);
+  $('status').textContent='创作完成 · '+outline.slides.length+' 页 · '+outline.style;
+}
+/* === 大纲编辑 === */
+function renderOutline(){
+  const l=$('olist');l.innerHTML='';
+  outline.slides.forEach((s,i)=>{const d=document.createElement('div');d.className='item'+(i===cur?' on':'');d.textContent=String(i+1).padStart(2,'0')+' · '+s.type+' · '+s.title;d.onclick=()=>{cur=i;renderOutline()};l.appendChild(d)});
+  const s=outline.slides[cur];if(!s)return;
+  $('etitle').value=s.title||'';
+  $('ebody').value=(s.bullets||[]).join('\n')||(s.cards||[]).map(c=>c.title+'：'+c.desc).join('\n')||(s.items||[]).map(x=>x.time+'：'+x.text).join('\n')||(s.left||[]).concat(s.right||[]).join('\n');
+}
+function savePage(){
+  const s=outline.slides[cur];if(!s)return;s.title=$('etitle').value;
+  const lines=$('ebody').value.split(/\n/).map(x=>x.trim()).filter(Boolean);
+  if(s.cards)s.cards=lines.map((x,j)=>({title:x.split('：')[0],desc:x.split('：').pop(),value:String(j+1).padStart(2,'0')}));
+  else s.bullets=lines;
+  renderOutline();renderStage();log('已保存第 '+(cur+1)+' 页');
+}
+function rewrite(){
+  const ins=$('rw').value||'',ch=[];
+  const m=ins.match(/(?:改成|改为|压缩|控制在)\s*(\d{1,2})\s*页/);
+  if(m){const t=Math.max(4,Math.min(30,+m[1]));outline.slides=[outline.slides[0],...outline.slides.slice(1,-1).slice(0,t-2),outline.slides[outline.slides.length-1]];ch.push('页数 → '+outline.slides.length)}
+  if(/阅读型|详细|加内容/.test(ins)){outline.density='high';ch.push('密度 → 阅读型')}
+  if(/演讲型|简洁|大字/.test(ins)){outline.density='low';ch.push('密度 → 演讲型')}
+  const e=ins.match(/(?:强调|突出|补充)\s*([^，。；,;\n]{2,20})/);
+  if(e){outline.slides.splice(-1,0,{type:'content',title:e[1],bullets:['关于'+e[1]+'的关键事实（待补充）','与主题的关系','结论与建议']});ch.push('新增页：'+e[1])}
+  for(const k in STYLE_ALIAS)if(ins.includes(k)){outline.style=STYLE_ALIAS[k];ch.push('风格 → '+outline.style);break}
+  $('rchange').textContent='已改写：'+(ch.join('；')||'无明确指令');
+  renderOutline();renderStage();log('改写：'+(ch.join('；')||'无明确指令'));
+}
+/* === 预览与导出 === */
+function renderStage(){
+  if(!outline)return;const s=outline.slides[cur]||outline.slides[0];
+  const pts=s.bullets||(s.cards||[]).map(c=>c.title+'：'+c.desc)||(s.items||[]).map(x=>x.text)||[];
+  $('stage').innerHTML='<p class="kicker">'+(cur+1)+' / '+outline.slides.length+'</p><h1>'+esc(s.title)+'</h1><ul>'+pts.slice(0,7).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+}
+function esc(s){return String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function deckHTML(){
+  const style=outline.style||'tech_deepblue';const t=TPL_BY[style]||TPL_BY['tech_deepblue'];
+  const trans=outline.transition||t.transition||'fade';
+  const keynote=!!outline.keynote||style.startsWith('keynote');
+  const amb=outline.ambient||'none';const auto=+outline.autoplay||0;
+  const css=deckCSS(t,trans,keynote,outline.insertion||"",amb);
+  const secs=outline.slides.map((s,i)=>{if(s.type==='image'){return `<section class="slide${i===0?' active':''}" id="s${i}" data-hold="${holdOf(s)}"><p class="kicker">${String(i+1).padStart(2,'0')} / ${String(outline.slides.length).padStart(2,'0')}</p><h1>${esc(s.title)}</h1><div class="imgwrap"><img src="${s.image}" alt="">${s.caption?`<div class="imgcap">${esc(s.caption)}</div>`:''}</div></section>`}const pts=s.bullets||(s.cards||[]).map(c=>c.title+'：'+c.desc)||(s.items||[]).map(x=>x.text)||[];return `<section class="slide${i===0?' active':''}" id="s${i}" data-hold="${holdOf(s)}"><p class="kicker">${String(i+1).padStart(2,'0')} / ${String(outline.slides.length).padStart(2,'0')}</p><h1>${esc(s.title)}</h1><ul>${pts.slice(0,8).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul></section>`}).join('');
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>${esc(outline.title)}</title><style>${css}</style></head><body data-amb="${amb}" data-autoplay="${auto}" style="background:${t.bg}">${ambHTML(amb)}${secs}<div class="tlbar" style="position:fixed;left:0;right:0;bottom:0;height:3px;z-index:6;pointer-events:none"><b style="display:block;height:100%;width:0;background:${t.acc};box-shadow:0 0 12px ${t.acc}"></b></div><script>${AMB_JS}let n=0;const S=[...document.querySelectorAll('.slide')];function go(i){n=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.classList.toggle('active',j===n))}addEventListener('keydown',e=>{if(['ArrowRight',' ','PageDown'].includes(e.key))go(n+1);if(['ArrowLeft','PageUp'].includes(e.key))go(n-1)});addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>20)go(n+(e.deltaY>0?1:-1))},{passive:true});<\/script></body></html>`;
+}
+function blobHTML(){return {name:(outline.title||'演示')+'.html',type:'text/html',data:deckHTML()}}
+function blobJSON(){return {name:(outline.title||'演示')+'.json',type:'application/json',data:JSON.stringify(outline,null,2)}}
+function blobMD(){let s='# '+outline.title+'\n\n';outline.slides.forEach((x,i)=>{s+='## 第 '+(i+1)+' 页 · '+x.title+'\n\n';(x.bullets||[]).forEach(b=>s+='- '+b+'\n');s+='\n'});return {name:(outline.title||'演示')+'.md',type:'text/markdown',data:s}}
+function renderFiles(){
+  [$('files'),$('files2')].forEach(box=>{box.innerHTML='';files.forEach((f,i)=>{const d=document.createElement('div');d.textContent=f.name+'  ('+Math.round(f.data.length/1024)+' KB)';d.onclick=()=>dl(i);box.appendChild(d)})});
+}
+function dl(i){const f=files[i],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([f.data],{type:f.type}));a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);log('已下载：'+f.name)}
+function dlJSON(){dl(files.findIndex(x=>x.name.endsWith('.json')))}
+function dlMD(){dl(files.findIndex(x=>x.name.endsWith('.md')))}
+function dlHTML(){dl(files.findIndex(x=>x.name.endsWith('.html')))}
+/* === 模板库 + 要素匹配（与 EXE 同源） === */
+const TPL={"categories": ["发布会", "科技未来", "商务专业", "极简设计", "创意活力", "行业专用"], "templates": [{"id": "keynote_apple", "name": "苹果发布会·黑", "category": "发布会", "scene": "产品发布 / 主题演讲 / 一页一观点", "tags": ["留白", "居中", "薄字", "克制"], "bg": "#000000", "fg": "#FFFFFF", "mut": "#86868B", "acc": "#FFFFFF", "card": "#1D1D1F", "bd": "#424245", "font": "-apple-system, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif", "radius": "0px", "transition": "magic", "density": "low", "source": "Apple Keynote 设计原则"}, {"id": "keynote_light", "name": "苹果发布会·白", "category": "发布会", "scene": "布道 / 教学 / 明亮会场", "tags": ["大留白", "克制", "蓝强调"], "bg": "#FAFAFA", "fg": "#1D1D1F", "mut": "#6E6E73", "acc": "#0071E3", "card": "#FFFFFF", "bd": "#D2D2D7", "font": "-apple-system, 'SF Pro Display', 'PingFang SC', 'Microsoft YaHei', sans-serif", "radius": "0px", "transition": "magic", "density": "low", "source": "Apple Keynote 设计原则"}, {"id": "keynote_gold", "name": "发布会·黑金", "category": "发布会", "scene": "高端发布 / 年度盛典", "tags": ["黑金", "大留白", "金色强调"], "bg": "#0A0A0A", "fg": "#F5F1E8", "mut": "#9A8C6E", "acc": "#D4AF37", "card": "#1A1814", "bd": "#4A4132", "font": "'PingFang SC', 'Microsoft YaHei', sans-serif", "radius": "0px", "transition": "fade", "density": "low", "source": "发布会主题"}, {"id": "tech_deepblue", "name": "科技深蓝", "category": "科技未来", "scene": "科技/产品/通用汇报（默认）", "tags": ["深蓝", "发光", "数据"], "bg": "#070F24", "fg": "#E8F1FF", "mut": "#8FA8C8", "acc": "#22D3EE", "card": "#0D2150", "bd": "#1D3966", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "14px", "transition": "fade", "density": "low", "source": "html-ppt-skill/tech_deepblue.css"}, {"id": "scifi_neon", "name": "黑客终端/科幻霓虹", "category": "科技未来", "scene": "赛博 / 前沿科技 / AI", "tags": ["霓虹青", "霓虹紫", "发光"], "bg": "#08001A", "fg": "#EDE9FF", "mut": "#9D8FD0", "acc": "#00E5FF", "card": "#1A0B36", "bd": "#3B1F6E", "font": "Consolas, 'Courier New', monospace", "radius": "8px", "transition": "fade", "density": "low", "source": "html-ppt-skill/scifi_neon.css"}, {"id": "consulting_tech_dark", "name": "咨询科技·暗", "category": "科技未来", "scene": "咨询 / 技术评审", "tags": ["深蓝", "青绿", "克制"], "bg": "#0F172A", "fg": "#F1F5F9", "mut": "#94A3B8", "acc": "#0D9488", "card": "#1E293B", "bd": "#335070", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "10px", "transition": "fade", "density": "low", "source": "html-ppt-skill/consulting_tech_dark.css"}, {"id": "internet_tech_blue", "name": "互联网科技·亮蓝", "category": "科技未来", "scene": "互联网 / 产品发布", "tags": ["亮蓝", "橙色点缀"], "bg": "#FFFFFF", "fg": "#1F2937", "mut": "#64748B", "acc": "#2E6FB7", "card": "#EFF4FA", "bd": "#D5E2F0", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "10px", "transition": "fade", "density": "high", "source": "html-ppt-skill/internet_tech_blue.css"}, {"id": "terminal", "name": "黑客终端·绿", "category": "科技未来", "scene": "技术 demo / 极客分享", "tags": ["终端绿", "等宽字体"], "bg": "#0D0D0D", "fg": "#00FF41", "mut": "#00A02A", "acc": "#7DFF9B", "card": "#0A1A0A", "bd": "#1D4D1D", "font": "Consolas, 'Courier New', monospace", "radius": "2px", "transition": "fade", "density": "low", "source": "PPT 工坊内置主题"}, {"id": "navy_corporate", "name": "商务深蓝", "category": "商务专业", "scene": "企业汇报 / 正式提案", "tags": ["深蓝", "金色", "稳重"], "bg": "#0A1A2F", "fg": "#FFFFFF", "mut": "#A8BBD0", "acc": "#F39C12", "card": "#142B45", "bd": "#21456B", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "html-ppt-skill/navy_corporate.css"}, {"id": "business_planning_blue", "name": "蓝色商业策划", "category": "商务专业", "scene": "商业 / 策划 / 商务", "tags": ["亮蓝", "橙色", "网格"], "bg": "#FFFFFF", "fg": "#334155", "mut": "#64748B", "acc": "#4472C4", "card": "#E7E6E6", "bd": "#C9D3E0", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "0px", "transition": "fade", "density": "high", "source": "html-ppt-skill/business_planning_blue.css"}, {"id": "customer_briefing", "name": "客户简报", "category": "商务专业", "scene": "客户汇报 / 对外提案", "tags": ["深蓝", "蓝色强调", "克制"], "bg": "#0F172A", "fg": "#F8FAFC", "mut": "#94A3B8", "acc": "#497BE9", "card": "#1E293B", "bd": "#2D4470", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "fade", "density": "low", "source": "html-ppt-skill/customer_briefing.css"}, {"id": "consulting", "name": "白底咨询", "category": "商务专业", "scene": "管理咨询 / 数据报告", "tags": ["白底", "橙色", "衬线标题"], "bg": "#FFFFFF", "fg": "#14181F", "mut": "#6B7280", "acc": "#E8590C", "card": "#F7F7F5", "bd": "#E5E7EB", "font": "Georgia, Microsoft YaHei, serif", "radius": "0px", "transition": "fade", "density": "high", "source": "PPT 工坊内置主题"}, {"id": "green_professional", "name": "清新绿", "category": "商务专业", "scene": "环保 / 健康 / 可持续", "tags": ["翠绿", "橙色点缀", "清爽"], "bg": "#FFFFFF", "fg": "#334155", "mut": "#64748B", "acc": "#047857", "card": "#F0FDF4", "bd": "#C6E6D5", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "fade", "density": "high", "source": "html-ppt-skill/green_professional.css"}, {"id": "swiss", "name": "瑞士极简·IKB", "category": "极简设计", "scene": "设计 / 工程 / 网格排版", "tags": ["克莱因蓝", "Helvetica", "网格"], "bg": "#FFFFFF", "fg": "#111111", "mut": "#666666", "acc": "#002FA7", "card": "#F4F4F4", "bd": "#DDDDDD", "font": "'Helvetica Neue', Arial, 'Microsoft YaHei', sans-serif", "radius": "0px", "transition": "fade", "density": "low", "source": "guizang-ppt-skill/template-swiss.html"}, {"id": "swiss_lemon", "name": "瑞士·柠檬黄", "category": "极简设计", "scene": "设计分享 / demo day", "tags": ["柠檬黄", "网格", "高对比"], "bg": "#FFFFFF", "fg": "#111111", "mut": "#666666", "acc": "#E8FF00", "card": "#F5F5F5", "bd": "#111111", "font": "'Helvetica Neue', Arial, 'Microsoft YaHei', sans-serif", "radius": "0px", "transition": "fade", "density": "low", "source": "guizang-ppt-skill 瑞士主题"}, {"id": "swiss_safe_orange", "name": "瑞士·安全橙", "category": "极简设计", "scene": "工业 / 安全 / 工程", "tags": ["安全橙", "网格"], "bg": "#FFFFFF", "fg": "#141414", "mut": "#666666", "acc": "#FF5A00", "card": "#F4F4F4", "bd": "#222222", "font": "'Helvetica Neue', Arial, 'Microsoft YaHei', sans-serif", "radius": "0px", "transition": "fade", "density": "low", "source": "guizang-ppt-skill 瑞士主题"}, {"id": "magazine", "name": "电子杂志·墨水", "category": "极简设计", "scene": "行业分享 / 年度总结", "tags": ["米白", "砖红", "衬线"], "bg": "#F5F2EA", "fg": "#1A1A1A", "mut": "#6B665E", "acc": "#B0413E", "card": "#FFFDF8", "bd": "#DDD6C8", "font": "Georgia, 'Songti SC', serif", "radius": "0px", "transition": "fade", "density": "high", "source": "guizang-ppt-skill/template.html"}, {"id": "paper_ink", "name": "纸墨", "category": "极简设计", "scene": "读书 / 人文 / 教学", "tags": ["纸白", "墨黑", "安静"], "bg": "#FCFCFA", "fg": "#222222", "mut": "#777777", "acc": "#8C2F2F", "card": "#F4F2ED", "bd": "#DDD9D0", "font": "'Songti SC', Georgia, serif", "radius": "0px", "transition": "fade", "density": "high", "source": "frontend-slides Paper & Ink"}, {"id": "bold", "name": "几何拼贴", "category": "创意活力", "scene": "创意 / 年轻化 / 品牌", "tags": ["正红", "明黄", "粗黑体"], "bg": "#FFFFFF", "fg": "#1A1A1A", "mut": "#666666", "acc": "#FF5E5B", "card": "#F4D35E", "bd": "#111111", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "0px", "transition": "build", "density": "low", "source": "frontend-slides Bold Signal"}, {"id": "creative_voltage", "name": "创意电压", "category": "创意活力", "scene": "路演 / 公开演讲", "tags": ["高饱和", "大胆配色", "动感"], "bg": "#120E1F", "fg": "#FFFFFF", "mut": "#B8AEC9", "acc": "#FF2E88", "card": "#221A38", "bd": "#4B3A6B", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "12px", "transition": "build", "density": "low", "source": "frontend-slides Creative Voltage"}, {"id": "notebook_tabs", "name": "笔记标签", "category": "创意活力", "scene": "教学 / 知识分享", "tags": ["便签", "手账", "亲和"], "bg": "#FAF7F0", "fg": "#2B2B2B", "mut": "#7A7568", "acc": "#E07A5F", "card": "#FFFDF5", "bd": "#D9CBB0", "font": "'Comic Sans MS', 'Microsoft YaHei', cursive", "radius": "12px", "transition": "build", "density": "high", "source": "frontend-slides Notebook Tabs"}, {"id": "sketch", "name": "手绘笔记", "category": "创意活力", "scene": "教学图解 / 轻松分享", "tags": ["手绘", "米黄", "亲和"], "bg": "#FAF6E9", "fg": "#2E2E2E", "mut": "#7A7568", "acc": "#E07A5F", "card": "#FFFDF5", "bd": "#D9CBB0", "font": "Comic Sans MS, Microsoft YaHei, cursive", "radius": "12px", "transition": "build", "density": "high", "source": "PPT 工坊内置主题"}, {"id": "aviation_blue", "name": "民航蓝", "category": "行业专用", "scene": "民航 / 运行控制 / 培训", "tags": ["航司蓝", "专业", "克制"], "bg": "#0B1B33", "fg": "#EAF2FF", "mut": "#93A9C6", "acc": "#2E9BFF", "card": "#12294A", "bd": "#24436B", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "fade", "density": "low", "source": "PPT 工坊行业主题"}, {"id": "china_red", "name": "中国红", "category": "行业专用", "scene": "党建 / 政务 / 国企汇报", "tags": ["正红", "金色", "庄重"], "bg": "#FFFFFF", "fg": "#1A1A1A", "mut": "#666666", "acc": "#C8102E", "card": "#FDF4F4", "bd": "#E8C9C9", "font": "'Microsoft YaHei', sans-serif", "radius": "0px", "transition": "fade", "density": "high", "source": "PPT 工坊行业主题"}, {"id": "midnight_gold", "name": "午夜金", "category": "行业专用", "scene": "高端汇报 / 金融", "tags": ["午夜蓝", "香槟金", "稳重"], "bg": "#0C1220", "fg": "#F2EAD8", "mut": "#A99C82", "acc": "#D4AF37", "card": "#18203A", "bd": "#3A4060", "font": "Georgia, 'Microsoft YaHei', serif", "radius": "4px", "transition": "fade", "density": "low", "source": "PPT 工坊行业主题"}, {"id": "training_manual", "name": "培训手册", "category": "行业专用", "scene": "内部培训 / 规章学习", "tags": ["浅底", "深蓝", "详实"], "bg": "#F7F9FC", "fg": "#1F2937", "mut": "#5B6B80", "acc": "#1D4ED8", "card": "#FFFFFF", "bd": "#D8E0EC", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "high", "source": "PPT 工坊行业主题"}, {"id": "bold_8-bit-orbit", "name": "8位像素街机", "category": "创意活力", "scene": "8-Bit Orbit · Pixel-art neon arcade aesthetic on a deep navy v", "tags": ["retro-tech", "playful", "cyberpunk", "dark"], "bg": "#0A0E27", "fg": "#FFFFFF", "mut": "#F0A6CA", "acc": "#F4D03F", "card": "#0A0E27", "bd": "#F0A6CA", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/8-bit-orbit（design.md 配色）", "capability": "workbench"}, {"id": "bold_biennale-yellow", "name": "双年展黄", "category": "创意活力", "scene": "Biennale Yellow · Solar yellow on warm parchment with deep indigo ", "tags": ["editorial", "atmospheric", "warm", "light"], "bg": "#F8F39B", "fg": "#1B2566", "mut": "#F0DA7C", "acc": "#E26B4A", "card": "#1B2566", "bd": "#F0DA7C", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/biennale-yellow（design.md 配色）", "capability": "workbench"}, {"id": "bold_block-frame", "name": "色块粗框", "category": "创意活力", "scene": "BlockFrame · Neobrutalist deck with pastel-neon color blocks ", "tags": ["bold", "playful", "graphic", "light"], "bg": "#FFFFFF", "fg": "#000000", "mut": "#FFDC8B", "acc": "#F7CB46", "card": "#000000", "bd": "#FFDC8B", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "high", "source": "frontend-slides/bold-template-pack/block-frame（design.md 配色）", "capability": "workbench"}, {"id": "bold_blue-professional", "name": "专业钴蓝", "category": "创意活力", "scene": "Blue Professional · Cream paper background with electric cobalt blue", "tags": ["professional", "modern", "calm", "light"], "bg": "#fdfae7", "fg": "#000000", "mut": "#059669", "acc": "#059669", "card": "#000000", "bd": "#059669", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/blue-professional（design.md 配色）", "capability": "workbench"}, {"id": "bold_bold-poster", "name": "大字海报", "category": "创意活力", "scene": "Bold Poster · Editorial poster aesthetic with massive Shrikhan", "tags": ["bold", "editorial", "loud", "light"], "bg": "#FFFFFF", "fg": "#1C1410", "mut": "#F5F2EF", "acc": "#D8000F", "card": "#1C1410", "bd": "#F5F2EF", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/bold-poster（design.md 配色）", "capability": "workbench"}, {"id": "bold_broadside", "name": "燃橙评论", "category": "创意活力", "scene": "Broadside · Dark editorial canvas with a single fire orange ", "tags": ["editorial", "dramatic", "loud", "dark"], "bg": "#111111", "fg": "#F0ECE5", "mut": "#505048", "acc": "#E85D26", "card": "#111111", "bd": "#505048", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/broadside（design.md 配色）", "capability": "workbench"}, {"id": "bold_capsule", "name": "胶囊卡片", "category": "创意活力", "scene": "Capsule · Modular pill-shaped cards on warm bone with a fu", "tags": ["playful", "modern", "warm", "light"], "bg": "#FFFFFF", "fg": "#1A1A1A", "mut": "#C4D94E", "acc": "#E85D4E", "card": "#1A1A1A", "bd": "#C4D94E", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/capsule（design.md 配色）", "capability": "workbench"}, {"id": "bold_cartesian", "name": "古典印刷", "category": "创意活力", "scene": "Cartesian · Quiet warm-neutral palette with classical Playfa", "tags": ["quiet", "considered", "elegant", "light"], "bg": "#EDE8E0", "fg": "#1A1A1A", "mut": "#B8B0A4", "acc": "#B8B0A4", "card": "#1A1A1A", "bd": "#B8B0A4", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/cartesian（design.md 配色）", "capability": "workbench"}, {"id": "bold_cobalt-grid", "name": "钴蓝网格", "category": "创意活力", "scene": "Cobalt Grid · Electric cobalt serifs on a graph-paper canvas, ", "tags": ["editorial", "design-research", "studious", "light"], "bg": "#F0EBDE", "fg": "#1F2BE0", "mut": "#E6E0CE", "acc": "#5560E5", "card": "#1F2BE0", "bd": "#E6E0CE", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/cobalt-grid（design.md 配色）", "capability": "workbench"}, {"id": "bold_coral", "name": "珊瑚撞色", "category": "创意活力", "scene": "Coral · Cream and coral on near-black, set in oversized ", "tags": ["bold", "warm", "modern", "mixed"], "bg": "#1A1A1A", "fg": "#FFFFFF", "mut": "#B0B0B0", "acc": "#E85D5D", "card": "#1A1A1A", "bd": "#B0B0B0", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/coral（design.md 配色）", "capability": "workbench"}, {"id": "bold_creative-mode", "name": "创意多彩", "category": "创意活力", "scene": "Creative Mode · Cream paper canvas with confident multi-color (g", "tags": ["creative", "confident", "playful", "light"], "bg": "#ffffff", "fg": "#000000", "mut": "#E85A1F", "acc": "#E85A1F", "card": "#000000", "bd": "#E85A1F", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "high", "source": "frontend-slides/bold-template-pack/creative-mode（design.md 配色）", "capability": "workbench"}, {"id": "bold_daisy-days", "name": "雏菊愉悦", "category": "创意活力", "scene": "Daisy Days · Cheerful pastel deck with hand-drawn daisies, st", "tags": ["cheerful", "playful", "warm", "light"], "bg": "#FFFFFF", "fg": "#232323", "mut": "#A8D8F0", "acc": "#F8635F", "card": "#232323", "bd": "#A8D8F0", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/daisy-days（design.md 配色）", "capability": "workbench"}, {"id": "bold_editorial-forest", "name": "森林编辑", "category": "创意活力", "scene": "Editorial Forest · Forest green, dusty pink, and warm cream meet So", "tags": ["editorial", "quiet", "considered", "mixed"], "bg": "#1a1a17", "fg": "#efe7d4", "mut": "#d27e96", "acc": "#d27e96", "card": "#1a1a17", "bd": "#d27e96", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/editorial-forest（design.md 配色）", "capability": "workbench"}, {"id": "bold_editorial-tri-tone", "name": "三色编辑", "category": "创意活力", "scene": "Editorial Tri-Tone · Three-color editorial system: dusty pink, mustar", "tags": ["editorial", "warm", "intentional", "mixed"], "bg": "#1B2030", "fg": "#F2EDE0", "mut": "#7A8496", "acc": "#2E5BD8", "card": "#232A3A", "bd": "#3A4256", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/editorial-tri-tone（design.md 配色）", "capability": "workbench"}, {"id": "bold_emerald-editorial", "name": "祖母绿杂志", "category": "创意活力", "scene": "Emerald Editorial · A magazine-cover business deck: emerald + navy +", "tags": ["editorial", "considered", "confident", "mixed"], "bg": "#0F1A5C", "fg": "#F1E9D6", "mut": "#25B377", "acc": "#2DC684", "card": "#0F1A5C", "bd": "#25B377", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/emerald-editorial（design.md 配色）", "capability": "workbench"}, {"id": "bold_grove", "name": "绿荫有机", "category": "创意活力", "scene": "Grove · Forest-green canvas with cream type, classical P", "tags": ["organic", "considered", "warm", "mixed"], "bg": "#192b1b", "fg": "#e8e4d6", "mut": "#d4cfbf", "acc": "#c8524a", "card": "#192b1b", "bd": "#d4cfbf", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/grove（design.md 配色）", "capability": "workbench"}, {"id": "bold_long-table", "name": "长桌暖调", "category": "创意活力", "scene": "Long Table · Warm cream and rust-red supper-club aesthetic wi", "tags": ["warm", "intimate", "modern", "light"], "bg": "#FAF1E2", "fg": "#8E2D1F", "mut": "#E8D7B6", "acc": "#B53D2A", "card": "#8E2D1F", "bd": "#E8D7B6", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/long-table（design.md 配色）", "capability": "workbench"}, {"id": "bold_mat", "name": "鼠尾草垫", "category": "创意活力", "scene": "Mat · Dark sage canvas with bone paper and burnt-orang", "tags": ["warm-modern", "considered", "tactile", "mixed"], "bg": "#1E2820", "fg": "#F0E8D2", "mut": "#C07030", "acc": "#C07030", "card": "#1E2820", "bd": "#C07030", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/mat（design.md 配色）", "capability": "workbench"}, {"id": "bold_monochrome", "name": "单色账本", "category": "创意活力", "scene": "Monochrome · Ivory ledger paper with all-black type; Lora ser", "tags": ["restrained", "literary", "archival", "light"], "bg": "#FAFADF", "fg": "#1A1A16", "mut": "#F0F0D4", "acc": "#F0F0D4", "card": "#1A1A16", "bd": "#F0F0D4", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "high", "source": "frontend-slides/bold-template-pack/monochrome（design.md 配色）", "capability": "workbench"}, {"id": "bold_neo-grid-bold", "name": "霓虹黄新网格", "category": "创意活力", "scene": "Neo-Grid Bold · Editorial neo-brutalism with a single neon yello", "tags": ["confident", "punchy", "editorial", "light"], "bg": "#F5F4EF", "fg": "#0A0A0A", "mut": "#E6FF3D", "acc": "#E6FF3D", "card": "#0A0A0A", "bd": "#E6FF3D", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "high", "source": "frontend-slides/bold-template-pack/neo-grid-bold（design.md 配色）", "capability": "workbench"}, {"id": "bold_peoples-platform", "name": "人民阵营", "category": "创意活力", "scene": "People's Platform (Block & Bold) · Activist poster energy: blue, orange, red on cre", "tags": ["activist", "loud", "graphic", "light"], "bg": "#F5F2EA", "fg": "#0E0E14", "mut": "#E83A2A", "acc": "#E89321", "card": "#0E0E14", "bd": "#E83A2A", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "high", "source": "frontend-slides/bold-template-pack/peoples-platform（design.md 配色）", "capability": "workbench"}, {"id": "bold_pin-and-paper", "name": "别针与纸", "category": "创意活力", "scene": "Pin & Paper · Yellow paper with safety-pin illustrations, ink-", "tags": ["crafted", "handmade", "warm", "light"], "bg": "#F8F1D6", "fg": "#0E1430", "mut": "#D8702A", "acc": "#D8702A", "card": "#0E1430", "bd": "#D8702A", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/pin-and-paper（design.md 配色）", "capability": "workbench"}, {"id": "bold_pink-script", "name": "夜色粉", "category": "创意活力", "scene": "Pink Script — After Hours · Black canvas, hot pink accent, pearl-cream paper", "tags": ["nocturnal", "moody", "intentional", "dark"], "bg": "#050306", "fg": "#F5EDF1", "mut": "#1A1218", "acc": "#ED3D8C", "card": "#050306", "bd": "#1A1218", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/pink-script（design.md 配色）", "capability": "workbench"}, {"id": "bold_playful", "name": "暖桃亲和", "category": "创意活力", "scene": "Playful · Sun-warm peach background with Syne display: a f", "tags": ["warm", "approachable", "indie", "light"], "bg": "#F7DEC6", "fg": "#1A1A1A", "mut": "#F0C8A0", "acc": "#E8B88E", "card": "#1A1A1A", "bd": "#F0C8A0", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/playful（design.md 配色）", "capability": "workbench"}, {"id": "bold_raw-grid", "name": "原始网格", "category": "创意活力", "scene": "Raw Grid · Neo-brutalist deck with thick borders, offset sh", "tags": ["raw", "punchy", "energetic", "light"], "bg": "#FFFFFF", "fg": "#000000", "mut": "#F2D4CF", "acc": "#F2D4CF", "card": "#000000", "bd": "#F2D4CF", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "high", "source": "frontend-slides/bold-template-pack/raw-grid（design.md 配色）", "capability": "workbench"}, {"id": "bold_retro-windows", "name": "复古视窗", "category": "创意活力", "scene": "Retro Windows · Windows 95 chrome: gray title bars, MS Sans Seri", "tags": ["nostalgic", "retro", "geeky", "light"], "bg": "#ffffff", "fg": "#000000", "mut": "#008080", "acc": "#808000", "card": "#000000", "bd": "#008080", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/retro-windows（design.md 配色）", "capability": "workbench"}, {"id": "bold_retro-zine", "name": "复古小报", "category": "创意活力", "scene": "Retro Zine · Beige paper with green accent and Bebas Neue + C", "tags": ["crafted", "lo-fi", "underground", "light"], "bg": "#FFFFFF", "fg": "#000000", "mut": "#B8A98A", "acc": "#00A85D", "card": "#000000", "bd": "#B8A98A", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/retro-zine（design.md 配色）", "capability": "workbench"}, {"id": "bold_sakura-chroma", "name": "樱花卡带", "category": "创意活力", "scene": "Sakura Chroma · Vintage Japanese cassette-package aesthetic: cre", "tags": ["retro", "playful", "kawaii-tech", "light"], "bg": "#F1E6CB", "fg": "#3A2516", "mut": "#E54489", "acc": "#F09131", "card": "#3A2516", "bd": "#E54489", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/sakura-chroma（design.md 配色）", "capability": "workbench"}, {"id": "bold_scatterbrain", "name": "便利贴", "category": "创意活力", "scene": "Scatterbrain · Post-it inspired: pastel sticky notes, Caveat ha", "tags": ["playful", "creative", "warm", "light"], "bg": "#faf8f3", "fg": "#2d2a26", "mut": "#ff9f9f", "acc": "#f59f00", "card": "#2d2a26", "bd": "#ff9f9f", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "high", "source": "frontend-slides/bold-template-pack/scatterbrain（design.md 配色）", "capability": "workbench"}, {"id": "bold_signal", "name": "信号深蓝", "category": "创意活力", "scene": "Signal · Deep navy canvas with bone paper and a single mu", "tags": ["institutional", "trustworthy", "considered", "mixed"], "bg": "#1A2030", "fg": "#FFFFFF", "mut": "#9AA0A8", "acc": "#C8A870", "card": "#1A2030", "bd": "#9AA0A8", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "high", "source": "frontend-slides/bold-template-pack/signal（design.md 配色）", "capability": "workbench"}, {"id": "bold_soft-editorial", "name": "柔雅编辑", "category": "创意活力", "scene": "Soft Editorial · Cormorant Garamond serif on warm paper with sage", "tags": ["literary", "elegant", "quiet", "light"], "bg": "#F2EEDF", "fg": "#2A241B", "mut": "#C9BEDC", "acc": "#D6DD63", "card": "#2A241B", "bd": "#C9BEDC", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/soft-editorial（design.md 配色）", "capability": "workbench"}, {"id": "bold_stencil-tablet", "name": "模板石板", "category": "创意活力", "scene": "Stencil & Tablet · Bone paper with stencil-cut headlines and a six-", "tags": ["archival", "earthy", "tactile", "light"], "bg": "#F4EFE0", "fg": "#000000", "mut": "#6F7A2E", "acc": "#EE7A2E", "card": "#000000", "bd": "#6F7A2E", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/stencil-tablet（design.md 配色）", "capability": "workbench"}, {"id": "bold_studio", "name": "电能黄", "category": "创意活力", "scene": "Studio · Black canvas with electric-yellow type; high-vol", "tags": ["electric", "bold", "graphic", "dark"], "bg": "#1C1C1C", "fg": "#F5D200", "mut": "#2E2E2C", "acc": "#F0CC00", "card": "#1C1C1C", "bd": "#2E2E2C", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/studio（design.md 配色）", "capability": "workbench"}, {"id": "bold_vellum", "name": "羊皮学术", "category": "创意活力", "scene": "Vellum · Deep navy canvas with warm-yellow Cormorant seri", "tags": ["scholarly", "literary", "considered", "dark"], "bg": "#1F2858", "fg": "#F5E168", "mut": "#343F80", "acc": "#E8D85C", "card": "#1F2858", "bd": "#343F80", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "build", "density": "low", "source": "frontend-slides/bold-template-pack/vellum（design.md 配色）", "capability": "workbench"}, {"id": "fp_bold_signal", "name": "高对比黑黄", "category": "科技未来", "scene": "frontend-slides · Bold Signal", "tags": ["Bold Signal", "网页动效"], "bg": "#0C0C0C", "fg": "#FFFFFF", "mut": "#888888", "acc": "#F5D000", "card": "#0C0C0C", "bd": "#333333", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "build", "density": "low", "source": "frontend-slides/STYLE_PRESETS.md#Bold Signal", "capability": "workbench"}, {"id": "fp_electric_studio", "name": "电光工作室", "category": "科技未来", "scene": "frontend-slides · Electric Studio", "tags": ["Electric Studio", "网页动效"], "bg": "#101018", "fg": "#F4F4F8", "mut": "#888888", "acc": "#7C5CFF", "card": "#101018", "bd": "#333333", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "build", "density": "low", "source": "frontend-slides/STYLE_PRESETS.md#Electric Studio", "capability": "workbench"}, {"id": "fp_dark_botanical", "name": "暗黑植物", "category": "创意活力", "scene": "frontend-slides · Dark Botanical", "tags": ["Dark Botanical", "网页动效"], "bg": "#0E1A14", "fg": "#EAF2E8", "mut": "#888888", "acc": "#7DB98F", "card": "#0E1A14", "bd": "#333333", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "build", "density": "low", "source": "frontend-slides/STYLE_PRESETS.md#Dark Botanical", "capability": "workbench"}, {"id": "fp_pastel_geometry", "name": "粉彩几何", "category": "创意活力", "scene": "frontend-slides · Pastel Geometry", "tags": ["Pastel Geometry", "网页动效"], "bg": "#FDF8F3", "fg": "#2B2B2B", "mut": "#888888", "acc": "#F4A6B8", "card": "#FDF8F3", "bd": "#333333", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "build", "density": "low", "source": "frontend-slides/STYLE_PRESETS.md#Pastel Geometry", "capability": "workbench"}, {"id": "fp_split_pastel", "name": "分屏粉彩", "category": "创意活力", "scene": "frontend-slides · Split Pastel", "tags": ["Split Pastel", "网页动效"], "bg": "#F7F5FA", "fg": "#1E1B2E", "mut": "#888888", "acc": "#8B7CF6", "card": "#F7F5FA", "bd": "#333333", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "build", "density": "low", "source": "frontend-slides/STYLE_PRESETS.md#Split Pastel", "capability": "workbench"}, {"id": "fp_vintage_editorial", "name": "复古编辑", "category": "创意活力", "scene": "frontend-slides · Vintage Editorial", "tags": ["Vintage Editorial", "网页动效"], "bg": "#F3EDE0", "fg": "#2E2A24", "mut": "#888888", "acc": "#A23E2E", "card": "#F3EDE0", "bd": "#333333", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "build", "density": "low", "source": "frontend-slides/STYLE_PRESETS.md#Vintage Editorial", "capability": "workbench"}, {"id": "fp_neon_cyber", "name": "霓虹赛博", "category": "科技未来", "scene": "frontend-slides · Neon Cyber", "tags": ["Neon Cyber", "网页动效"], "bg": "#0B0B18", "fg": "#EDE9FF", "mut": "#888888", "acc": "#00E5FF", "card": "#0B0B18", "bd": "#333333", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "8px", "transition": "build", "density": "low", "source": "frontend-slides/STYLE_PRESETS.md#Neon Cyber", "capability": "workbench"}, {"id": "baoyu_blueprint", "name": "工程蓝图", "category": "创意活力", "scene": "科技/架构 · 整图幻灯片（AI 生图）", "tags": ["blueprint", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-blueprint.md", "capability": "baoyu"}, {"id": "baoyu_chalkboard", "name": "黑板手绘", "category": "创意活力", "scene": "教学/科普 · 整图幻灯片（AI 生图）", "tags": ["chalkboard", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-chalkboard.md", "capability": "baoyu"}, {"id": "baoyu_corporate", "name": "企业课件", "category": "创意活力", "scene": "商务 · 整图幻灯片（AI 生图）", "tags": ["corporate", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-corporate.md", "capability": "baoyu"}, {"id": "baoyu_minimal", "name": "极简", "category": "创意活力", "scene": "通用 · 整图幻灯片（AI 生图）", "tags": ["minimal", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-minimal.md", "capability": "baoyu"}, {"id": "baoyu_sketch-notes", "name": "速写笔记", "category": "创意活力", "scene": "知识笔记 · 整图幻灯片（AI 生图）", "tags": ["sketch-notes", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-sketch-notes.md", "capability": "baoyu"}, {"id": "baoyu_hand-drawn-edu", "name": "手绘教学", "category": "创意活力", "scene": "教育 · 整图幻灯片（AI 生图）", "tags": ["hand-drawn-edu", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-hand-drawn-edu.md", "capability": "baoyu"}, {"id": "baoyu_watercolor", "name": "水彩", "category": "创意活力", "scene": "人文/艺术 · 整图幻灯片（AI 生图）", "tags": ["watercolor", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-watercolor.md", "capability": "baoyu"}, {"id": "baoyu_dark-atmospheric", "name": "暗黑氛围", "category": "创意活力", "scene": "科技发布 · 整图幻灯片（AI 生图）", "tags": ["dark-atmospheric", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-dark-atmospheric.md", "capability": "baoyu"}, {"id": "baoyu_notion", "name": "Notion 风", "category": "创意活力", "scene": "笔记/知识 · 整图幻灯片（AI 生图）", "tags": ["notion", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-notion.md", "capability": "baoyu"}, {"id": "baoyu_bold-editorial", "name": "大胆编辑", "category": "创意活力", "scene": "杂志 · 整图幻灯片（AI 生图）", "tags": ["bold-editorial", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-bold-editorial.md", "capability": "baoyu"}, {"id": "baoyu_editorial-infographic", "name": "编辑信息图", "category": "创意活力", "scene": "数据/图解 · 整图幻灯片（AI 生图）", "tags": ["editorial-infographic", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-editorial-infographic.md", "capability": "baoyu"}, {"id": "baoyu_fantasy-animation", "name": "奇幻动画", "category": "创意活力", "scene": "创意 · 整图幻灯片（AI 生图）", "tags": ["fantasy-animation", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-fantasy-animation.md", "capability": "baoyu"}, {"id": "baoyu_intuition-machine", "name": "直觉机器", "category": "创意活力", "scene": "概念/抽象 · 整图幻灯片（AI 生图）", "tags": ["intuition-machine", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-intuition-machine.md", "capability": "baoyu"}, {"id": "baoyu_pixel-art", "name": "像素艺术", "category": "创意活力", "scene": "游戏/复古 · 整图幻灯片（AI 生图）", "tags": ["pixel-art", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-pixel-art.md", "capability": "baoyu"}, {"id": "baoyu_scientific", "name": "科学图解", "category": "创意活力", "scene": "科研/学术 · 整图幻灯片（AI 生图）", "tags": ["scientific", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-scientific.md", "capability": "baoyu"}, {"id": "baoyu_vector-illustration", "name": "矢量插画", "category": "创意活力", "scene": "商业插画 · 整图幻灯片（AI 生图）", "tags": ["vector-illustration", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-vector-illustration.md", "capability": "baoyu"}, {"id": "baoyu_vintage", "name": "复古怀旧", "category": "创意活力", "scene": "品牌/故事 · 整图幻灯片（AI 生图）", "tags": ["vintage", "整图", "AI生图"], "bg": "#12213A", "fg": "#F0F4FA", "mut": "#8FA3BE", "acc": "#4EA8DE", "card": "#1B2E4D", "bd": "#2E4463", "font": "Segoe UI, Microsoft YaHei, sans-serif", "radius": "6px", "transition": "fade", "density": "low", "source": "baoyu-slide-deck/references/styles-vintage.md", "capability": "baoyu"}], "transitions": {"none": "无转场", "fade": "渐隐渐显", "magic": "神奇移动（Magic Move）", "build": "构件逐条出现"}};
+const TPL_BY={};TPL.templates.forEach(t=>TPL_BY[t.id]=t);
+
+function fillStyles(){
+  const sel=$('style');sel.innerHTML='<option>自动识别 / 智能匹配</option>';
+  TPL.templates.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name+(t.capability==='baoyu'?' ·需AI生图':'');sel.appendChild(o)});
+}
+function sceneOf(text){
+  if(/发布会|新品|路演|演讲/.test(text))return 'launch';
+  if(/客户|甲方|提案|评审/.test(text))return 'client';
+  if(/培训|教学|课件|规章/.test(text))return 'training';
+  return 'internal';
+}
+function matchRecipe(){
+  const b=parseBrief();const text=(b.topic+' '+b.aud+' '+b.pur+' '+$('req').value).trim();
+  const scene=sceneOf(text);
+  let t=null;const want=$('style').value;
+  if(want&&TPL_BY[want])t=TPL_BY[want];
+  if(!t){
+    const pool={launch:['keynote_apple','keynote_light','keynote_gold'],
+      client:['customer_briefing','navy_corporate','business_planning_blue'],
+      training:['training_manual','aviation_blue','consulting'],
+      internal:['tech_deepblue','swiss','magazine']}[scene];
+    t=TPL_BY[/民航|飞行|运行控制|签派/.test(text)?'aviation_blue':pool[0]];
+  }
+  const charts=[];
+  if(/趋势|增长|变化|同比|环比/.test(text))charts.push('趋势→line');
+  if(/占比|构成|比例|结构|分布/.test(text))charts.push('占比→doughnut');
+  if(/排名|对比|比较|TOP/.test(text))charts.push('对比→bar');
+  const density=(scene==='launch'||scene==='client'||b.pages>20)?'克制':'适中';
+  const mix=scene==='launch'?'封面 1 / 大字观点 2-3 / 数据大字报 1-2 / 结尾 1':
+    (/阶段|时间线|历程/.test(text)?'封面 1 / 背景 1 / 时间线 2-3 / 卡片 2-3 / 结尾 1':
+    '封面 1 / 背景 1 / 要点卡片交替 4-6 / 结尾 1');
+  const fontTone=/monospace|consolas/i.test(t.font)?'等宽/科技感':
+    ((/serif/i.test(t.font)&&!/sans-serif/i.test(t.font))?'衬线/人文':'无衬线/现代');
+  const trans=TPL.transitions[t.transition]||t.transition;
+  const lines=[
+    `需求画像：${({launch:'发布会',client:'客户',training:'培训',internal:'内部'})[scene]} · ${b.pages} 页`,
+    `  视觉基调：${t.name}`,
+    `  版式配比：${mix}`,
+    `  图表形态：${charts.join('、')||'不强制加图表'}`,
+    `  装饰密度：${density}`,
+    `  字体调性：${fontTone}`,
+    `  转场：${trans}`,
+    `  素材策略：${/\d+%|\d+亿|\d+万/.test(text)?'所见即所得：数据可视化代替文字罗列':'以文字与几何图示为主，保持克制'}`,
+    '', '匹配依据：',
+    `  · 视觉基调 → ${t.name}：${t.scene}`,
+    `  · 场景 ${scene} / ${b.pages} 页 → 装饰密度 ${density}`,
+    `  · 转场 → ${trans}：${scene==='launch'?'发布会强调焦点转移':'克制转场避免抢内容'}`,
+  ];
+  $('recipe').textContent=lines.join('\n');
+  $('style').value=t.id;
+  if(outline){outline.style=t.id;outline.transition=t.transition;outline.keynote=t.id.startsWith('keynote');renderStage();renderFiles()}
+  log('要素匹配：'+t.name+' / '+trans);
+}
+function importDeck(ev){
+  const f=ev.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      let o;
+      if(/\.json$/i.test(f.name)){o=JSON.parse(rd.result)}
+      else{
+        const lines=rd.result.split(/\n/);const S=[];let title='导入的大纲';
+        lines.forEach(L=>{if(/^#\s/.test(L)){title=L.replace(/^#\s*/,'');S.push({type:'cover',title})}
+          else if(/^##\s/.test(L))S.push({type:'content',title:L.replace(/^##\s*/,''),bullets:[]})
+          else if(/^[-*]\s/.test(L)&&S.length)S[S.length-1].bullets.push(L.replace(/^[-*]\s*/,''))});
+        o={title,style:'tech_deepblue',slides:S};
+      }
+      if(!o||!o.slides||!o.slides.length)throw new Error('未识别到内容');
+      outline=o;cur=0;renderOutline();renderStage();go(1);
+      log('已导入：'+f.name+' · '+o.slides.length+' 页（可点智能匹配要素换模板）');
+    }catch(e){log('导入失败：'+e.message);alert('导入失败：'+e.message+'\n浏览器不支持解析 .pptx，请用 EXE 版导入。')}
+  };
+  rd.readAsText(f,'utf-8');ev.target.value='';
+}
+/* ===== 动态氛围背景 + 时间轴（与 EXE 引擎同源） ===== */
+const AMBIENTS={none:{name:'无氛围'},nebula:{name:'银河光带'},aurora:{name:'极光流动'},
+  grid:{name:'科技网格'},particles:{name:'粒子聚散'},starfield:{name:'深空星野'}};
+function ambCSS(t,amb){
+  if(!amb||amb==='none')return '';
+  let c=`.amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}.amb>*{position:absolute;inset:0}.amb canvas{width:100%;height:100%;display:block}`;
+  c+=`.slide{z-index:1}.nav,.pnum{z-index:5}`;
+  /* 氛围开启时幻灯片自身背景必须透明，否则氛围层被盖住 */
+  c+=`.slide{background:transparent!important}`;
+  if(amb==='nebula'){
+    c+=`.amb i:nth-child(1){left:-30%;right:-30%;top:-12vh;height:62vh;border-radius:50%;background:linear-gradient(100deg,transparent 0,${t.acc} 32%,transparent 72%);filter:blur(70px);opacity:.26;animation:ambD1 26s ease-in-out infinite alternate}`;
+    c+=`.amb i:nth-child(2){left:-35%;right:-25%;bottom:-18vh;height:58vh;border-radius:50%;background:linear-gradient(80deg,transparent 0,${t.mut} 42%,transparent 78%);filter:blur(80px);opacity:.2;animation:ambD2 34s ease-in-out infinite alternate}`;
+    c+=`@keyframes ambD1{0%{transform:translate3d(-4%,0,0) rotate(-6deg)}100%{transform:translate3d(6%,5vh,0) rotate(4deg)}}@keyframes ambD2{0%{transform:translate3d(5%,0,0) rotate(5deg)}100%{transform:translate3d(-6%,-4vh,0) rotate(-5deg)}}`;
+  }else if(amb==='aurora'){
+    c+=`.amb i:nth-child(1){top:-25vh;left:-10%;width:70%;height:90vh;border-radius:50%;background:${t.acc};filter:blur(110px);opacity:.16;animation:ambA1 22s ease-in-out infinite alternate}`;
+    c+=`.amb i:nth-child(2){bottom:-30vh;right:-12%;width:75%;height:95vh;border-radius:50%;background:${t.mut};filter:blur(120px);opacity:.14;animation:ambA2 28s ease-in-out infinite alternate}`;
+    c+=`.amb i:nth-child(3){top:20vh;left:30%;width:45%;height:60vh;border-radius:50%;background:${t.acc};filter:blur(130px);opacity:.09;animation:ambA1 31s ease-in-out infinite alternate-reverse}`;
+    c+=`@keyframes ambA1{0%{transform:translate3d(-8%,-4%,0) scale(.9)}100%{transform:translate3d(10%,6%,0) scale(1.15)}}@keyframes ambA2{0%{transform:translate3d(8%,4%,0) scale(1.1)}100%{transform:translate3d(-10%,-6%,0) scale(.88)}}`;
+  }else if(amb==='grid'){
+    c+=`.amb i:nth-child(1){inset:-60px;background-image:linear-gradient(${t.bd||t.acc} 1px,transparent 1px),linear-gradient(90deg,${t.bd||t.acc} 1px,transparent 1px);background-size:56px 56px;opacity:.42;animation:ambG 24s linear infinite}`;
+    c+=`.amb i:nth-child(2){left:0;right:0;top:0;height:22vh;background:linear-gradient(180deg,transparent,${t.acc} 55%,transparent);opacity:.1;animation:ambS 9s cubic-bezier(.4,0,.6,1) infinite}`;
+    c+=`@keyframes ambG{to{transform:translate3d(56px,56px,0)}}@keyframes ambS{0%{transform:translateY(-24vh)}100%{transform:translateY(108vh)}}`;
+  }
+  /* 可读性保护：动效不压文字 */
+  c+=`.amb:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 62% at 50% 50%,${t.bg} 0,transparent 78%);opacity:.62}`;
+  c+=`.slide h1,.slide h2,.slide li,.slide .meta,.slide .imgcap{text-shadow:0 2px 16px ${t.bg},0 0 3px ${t.bg}}`;
+  return c;
+}
+function ambHTML(amb){
+  if(!amb||amb==='none')return '';
+  if(amb==='particles'||amb==='starfield')return '<div class="amb"><canvas id="ambCv"></canvas></div>';
+  return '<div class="amb"><i></i><i></i><i></i></div>';
+}
+const AMB_JS=`
+(function(){var cv=document.getElementById('ambCv');if(!cv)return;
+var mode=document.body.getAttribute('data-amb');if(mode!=='particles'&&mode!=='starfield')return;
+var g=cv.getContext('2d'),W=0,H=0,P=[],N=0;
+var cs=getComputedStyle(document.documentElement);
+var acc=(cs.getPropertyValue('--acc')||'#00d4ff').trim(),mut=(cs.getPropertyValue('--mut')||'#8fa8c8').trim();
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;
+N=Math.max(24,Math.min(mode==='starfield'?150:90,Math.round(W*H/16000)));P=[];
+for(var i=0;i<N;i++)P.push({x:Math.random()*W,y:Math.random()*H,
+vx:(Math.random()-.5)*(mode==='starfield'?.16:.4),vy:(Math.random()-.5)*(mode==='starfield'?.16:.4),
+r:Math.random()*1.7+.5,a:Math.random()*.55+.2,ph:Math.random()*6.283});}
+rs();addEventListener('resize',rs);var t=0;
+function draw(){t+=.016;g.clearRect(0,0,W,H);
+for(var i=0;i<P.length;i++){var p=P[i];p.x+=p.vx;p.y+=p.vy;
+if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;
+var tw=mode==='starfield'?(0.55+0.45*Math.sin(t*1.6+p.ph)):1;
+g.globalAlpha=p.a*tw;g.fillStyle=(i%5===0)?mut:acc;g.beginPath();g.arc(p.x,p.y,p.r,0,6.2832);g.fill();
+if(mode==='particles'){for(var j=i+1;j<P.length;j++){var q=P[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;
+if(d<16900){g.globalAlpha=(1-d/16900)*.17;g.strokeStyle=acc;g.lineWidth=1;
+g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();}}}}
+requestAnimationFrame(draw);}
+draw();})();
+/* 时间轴自动播放 */
+(function(){var AUTO=parseFloat(document.body.getAttribute('data-autoplay')||'0');
+var bar=document.querySelector('.tlbar b');if(!bar)return;
+var S=[...document.querySelectorAll('.slide')];if(!S.length)return;
+var on=false,t0=0,raf=0,hold=6000;
+function curHold(){return parseFloat(S[n].getAttribute('data-hold')||'6')*1000;}
+function frame(now){if(!on)return;var p=Math.min(1,(now-t0)/hold);
+bar.style.width=(p*100).toFixed(2)+'%';
+if(p>=1){go(n+1);if(n===0){stop();return;}t0=now;hold=curHold();}
+raf=requestAnimationFrame(frame);}
+function start(){on=true;t0=performance.now();hold=curHold();raf=requestAnimationFrame(frame);}
+function stop(){on=false;cancelAnimationFrame(raf);bar.style.width='0%';}
+addEventListener('keydown',function(e){if(e.key==='p'||e.key==='P'){on?stop():start();}
+else if(on&&(e.key.indexOf('Arrow')===0||e.key===' '))stop();});
+addEventListener('wheel',function(){if(on)stop();},{passive:true});
+if(AUTO>0)setTimeout(start,AUTO*1000);})();
+`;
+function holdOf(s){const t=[s.title,s.subtitle,s.caption].filter(Boolean).join('')
+ +(s.bullets||[]).join('')+(s.cards||[]).map(c=>(c.title||'')+(c.desc||'')).join('')
+ +(s.items||[]).map(x=>(x.time||'')+(x.text||'')).join('');
+ return s.hold?Math.max(2,+s.hold):Math.max(4,Math.min(20,Math.round(t.length/12+3)));}
+function deckCSS(t,trans,keynote,insertion,amb){
+  insertion=insertion||"";
+  const dark=(t.bg.replace('#','')|0)<0x777777;
+  let css=`.slide{width:100vw;height:100vh;position:absolute;inset:0;background:${t.bg};color:${t.fg};font-family:${t.font};padding:${keynote?'10vh 16vw':'8vh 9vw'};box-sizing:border-box;visibility:hidden;opacity:0;transition:opacity .5s}.slide.active{visibility:visible;opacity:1}`;
+  css+=`.kicker{color:${t.acc};letter-spacing:.22em;font-size:18px}h1{font-size:${keynote?'clamp(48px,7vw,120px)':'clamp(36px,5vw,84px)'};line-height:1.1;font-weight:${keynote?300:700};margin:4vh 0}`;
+  css+=`li{font-size:clamp(18px,2vw,32px);line-height:1.6;margin:1.6vh 0;color:${t.mut}}.line{width:8vw;height:5px;background:${t.acc};margin:3vh 0}.meta{color:${t.mut};font-size:1.6vw}`;
+  css+=`.imgwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;min-height:0}.imgwrap img{max-width:100%;max-height:58vh;object-fit:contain;border-radius:12px;border:1px solid ${t.bd||t.acc}}.imgcap{font-size:clamp(12px,1.4vw,18px);color:${t.mut}}`;
+  if(keynote)css+=`.slide{display:flex;flex-direction:column;justify-content:center}.bigword{font-size:13vw;font-weight:600;color:${t.acc};line-height:1}`;
+  if(trans==='magic')css+=`.slide .kicker,.slide h1,.slide .bigword{transform:translateY(34px) scale(.96);opacity:0;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}.slide.active .kicker,.slide.active h1,.slide.active .bigword{transform:none;opacity:1}`;
+  if(trans==='build')css+=`.slide.active li{opacity:0;transform:translateY(18px);animation:kb .5s ease forwards}.slide.active li:nth-child(1){animation-delay:.12s}.slide.active li:nth-child(2){animation-delay:.26s}.slide.active li:nth-child(3){animation-delay:.4s}@keyframes kb{to{opacity:1;transform:none}}`;
+
+  if(trans==='scan')css+=`.slide{clip-path:inset(0 0 100% 0);transition:clip-path .8s cubic-bezier(.3,.7,.2,1),opacity .3s}.slide.active{clip-path:inset(0 0 0 0)}`;
+  if(trans==='glitch')css+=`.slide.active{animation:tg .5s steps(2,end) 1}@keyframes tg{0%{opacity:0}20%{opacity:1;transform:translateX(-6px);filter:drop-shadow(4px 0 ${t.acc})}40%{transform:translateX(5px)}100%{opacity:1;transform:none;filter:none}}`;
+  if(trans==='hologram')css+=`.slide{transform:scale(.94);filter:brightness(1.6);transition:transform .6s,filter .6s,opacity .6s}.slide.active{transform:scale(1);filter:brightness(1)}`;
+  if(trans==='typewriter')css+=`.slide h1{overflow:hidden;white-space:nowrap;width:0;border-right:3px solid ${t.acc};animation:tw 1s steps(36,end) forwards}@keyframes tw{to{width:100%}}`;
+  if(trans==='dataflow')css+=`.slide.active li{opacity:0;transform:translateX(36px);animation:df .55s cubic-bezier(.2,.8,.2,1) forwards}.slide.active li:nth-child(2){animation-delay:.16s}.slide.active li:nth-child(3){animation-delay:.32s}@keyframes df{to{opacity:1;transform:none}}`;
+  if(insertion==='rise')css+=`.slide.active li,.slide.active .card{opacity:0;transform:translateY(20px);animation:ir .5s ease forwards}.slide.active li:nth-child(2){animation-delay:.14s}.slide.active li:nth-child(3){animation-delay:.28s}@keyframes ir{to{opacity:1;transform:none}}`;
+  if(insertion==='scan')css+=`.slide.active .head,.slide.active ul{opacity:0;clip-path:inset(0 100% 0 0);animation:is .7s cubic-bezier(.3,.7,.2,1) forwards}@keyframes is{to{opacity:1;clip-path:inset(0 0 0 0)}}`;
+  if(insertion==='glitch')css+=`.slide.active li{animation:ig .45s steps(2,end) both}@keyframes ig{0%{opacity:0;transform:translateX(-8px)}50%{opacity:1;transform:translateX(6px)}100%{opacity:1;transform:none}}`;
+  if(insertion==='hologram')css+=`.slide.active li,.slide.active .bigword{animation:ih .7s cubic-bezier(.2,.8,.2,1) both}@keyframes ih{0%{opacity:0;transform:scale(.86) translateY(14px);filter:brightness(2)}100%{opacity:1;transform:none;filter:brightness(1)}}`;
+  if(insertion==='dataflow')css+=`.slide.active li{opacity:0;transform:translateX(32px);animation:df .55s forwards}.slide.active li:nth-child(2){animation-delay:.16s}.slide.active li:nth-child(3){animation-delay:.32s}`;
+  if(insertion==='typewriter')css+=`.slide.active h1{overflow:hidden;white-space:nowrap;width:0;border-right:3px solid ${t.acc};animation:tw 1s steps(36,end) forwards}`;
+  css+='body{margin:0;overflow:hidden}html{scroll-behavior:smooth}';
+  css+=ambCSS(t,amb);
+  return css;
+}
+
+/* === 启动 === */
+fillStyles();renderCaps();renderOutline();log('网页创作工作台就绪 · 84 套模板已加载 · 左侧选择能力，中间填写需求');
+
+/* === 设计基因引擎（10 维 · Pinterest 式匹配） === */
+const DNA_SPECS=[
+ {k:'tone',n:'色调明度',lo:'深色',mid:'中性',hi:'浅色',w:1.0},
+ {k:'chroma',n:'彩度',lo:'灰调',mid:'平衡',hi:'鲜艳',w:0.8},
+ {k:'formality',n:'正式度',lo:'轻松',mid:'商务',hi:'庄重',w:1.3},
+ {k:'density',n:'信息密度',lo:'疏朗',mid:'适中',hi:'密集',w:1.0},
+ {k:'motion',n:'动效强度',lo:'静止',mid:'克制',hi:'活跃',w:0.9},
+ {k:'geometry',n:'几何感',lo:'硬朗',mid:'混搭',hi:'圆角',w:0.6},
+ {k:'typography',n:'字体调性',lo:'衬线',mid:'无衬线',hi:'等宽',w:0.7},
+ {k:'narrative',n:'叙事结构',lo:'线性',mid:'模块',hi:'数据',w:1.2},
+ {k:'interaction',n:'交互强度',lo:'静态',mid:'揭示',hi:'可计算',w:1.1},
+ {k:'techfeel',n:'科技感',lo:'传统',mid:'现代',hi:'硬核科技',w:1.0}];
+const DNA_HINTS={
+ tone:{0:['深色','暗色','科技感','赛博','黑客','黑金'],1:['浅色','白底','明亮','清新','干净']},
+ chroma:{0:['克制','极简','素雅','灰调','低饱和'],1:['鲜艳','活力','撞色','霓虹','缤纷']},
+ formality:{0:['轻松','活泼','年轻','创意','分享','团队'],1:['正式','庄重','对外','客户','评审','汇报']},
+ density:{0:['少而精','留白','大字','一页一观点','演讲'],1:['详尽','信息量大','数据多','手册','讲义']},
+ motion:{0:['静止','不要动画','克制'],1:['炫酷','动感','动画','转场','流畅','神奇移动']},
+ geometry:{0:['直角','硬朗','瑞士','严谨'],1:['圆角','柔和','亲和','卡片']},
+ typography:{0:['衬线','人文','书卷','杂志'],1:['等宽','代码','终端','极客']},
+ narrative:{0:['递进','故事','时间线','阶段'],1:['数据','图表','趋势','占比','排名','对比']},
+ interaction:{0:['静态','放映','演示'],1:['互动','交互','能点','能算','课件','教学','答题']},
+ techfeel:{0:['传统','古典','人文','复古','书卷'],1:['科技感','科技','未来','赛博','AI','数字','硬核','炫酷','故障','代码','数据流','全息','发光','霓虹','动画']}};
+const INSERT_NAMES={fade:'整体淡入',rise:'逐条上浮',scan:'扫描线揭示',glitch:'故障闪现',typewriter:'打字机逐字',hologram:'全息浮现',dataflow:'数据流入场'};
+const INSERT_DESC={fade:'整页渐显',rise:'要点依次上浮',scan:'扫描线自上而下揭示',glitch:'信号故障闪入',typewriter:'标题逐字打出',hologram:'发光缩放浮现',dataflow:'要点如数据流滑入'};
+let DNA=null;
+function dnaLevel(v){return v<0.34?0:(v>0.66?2:1)}
+function dnaLabel(spec,v){return v<0.34?spec.lo:(v>0.66?spec.hi:spec.mid)}
+function buildDNA(text){
+  const low=text.toLowerCase();const vals={};const reasons={};
+  DNA_SPECS.forEach(sp=>{
+    let hit=[];
+    Object.keys(DNA_HINTS[sp.k]||{}).forEach(band=>{(DNA_HINTS[sp.k][band]||[]).forEach(w=>{if(low.indexOf(w.toLowerCase())>=0)hit.push(Number(band))})});
+    let v;
+    if(hit.length){v=hit.reduce((a,b)=>a+b,0)/hit.length;reasons[sp.k]='需求含「'+hit.length+'」个关键词 → '+dnaLabel(sp,v)}
+    else{v=0.45;reasons[sp.k]='需求未明确，取默认 '+dnaLabel(sp,v)}
+    vals[sp.k]=v;
+  });
+  return {vals:vals,reasons:reasons,scene:sceneOf(text),text:text};
+}
+function dnaDist(g,t){let num=0,den=0;DNA_SPECS.forEach(sp=>{const w=sp.w;const d=(g.vals[sp.k]||0.5)-(t[sp.k]||0.5);num+=w*d*d;den+=w});return Math.sqrt(num/den)}
+function templateDNA(t){
+  const lum=h=>{const x=(h||'').replace('#','');if(x.length<6)return .5;const r=parseInt(x.slice(0,2),16),g=parseInt(x.slice(2,4),16),b=parseInt(x.slice(4,6),16);return (.299*r+.587*g+.114*b)/255};
+  const sat=h=>{const x=(h||'').replace('#','');if(x.length<6)return 0;const r=parseInt(x.slice(0,2),16)/255,g=parseInt(x.slice(2,4),16)/255,b=parseInt(x.slice(4,6),16)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);return mx? (mx-mn)/mx:0};
+  const f=(t.font||'').toLowerCase();const cat=t.category||'';
+  const trans={none:0,fade:.3,magic:.7,build:.85}[t.transition||'fade'];
+  return {tone:lum(t.bg),chroma:sat(t.acc)*.75+sat(t.bg)*.25,
+    formality:cat==='商务专业'?.92:cat==='发布会'?.32:cat==='创意活力'?.18:cat==='科技未来'?.45:.5,
+    density:{low:.12,medium:.5,high:.88}[t.density||'medium'],motion:trans,
+    geometry:parseInt(t.radius||'0')/24,typography:(f.indexOf('monospace')>=0||f.indexOf('consolas')>=0)?1:((f.indexOf('serif')>=0&&f.indexOf('sans-serif')<0)?0:.5),
+    narrative:/数据|图表|仪表/.test((t.tags||[]).join(''))?.85:.4,interaction:trans*.25,
+    techfeel:cat==='科技未来'?.9:((f.indexOf('monospace')>=0||trans>=.7)?.75:.4)};
+}
+function composeDNA(g){
+  const v=g.vals;
+  const pool=TPL.templates.map(t=>({t:t,s:100*Math.pow(1-dnaDist(g,templateDNA(t)),.78)})).sort((a,b)=>b.s-a.s);
+  const t=pool[0].t;
+  let trans,insert;
+  if(v.techfeel>.68&&v.motion>.45){trans=v.motion>.75?'glitch':'scan'}
+  else if(v.motion>.7)trans='magic';else if(v.motion>.4)trans='build';else trans='fade';
+  if(v.techfeel>.72){insert=v.typography>.7?'typewriter':(v.narrative>.65?'dataflow':(v.motion>.75?'glitch':'hologram'))}
+  else if(v.techfeel>.55&&v.motion>.4)insert='scan';
+  else if(v.motion>.4)insert='rise';else insert='fade';
+  const framework=v.narrative>.65?'数据论证框架：结论先行→指标拆解→图表证据→行动建议':
+    (v.narrative<.3?'故事线框架：背景→冲突→转折→结果→启示':'模块框架：概览→并列要点→案例→小结');
+  const structure=v.density<.3?'封面 1 / 大字观点 2-3 / KPI 1 / 结尾 1':
+    (v.density>.7?'封面 1 / 要点卡片 4-6 / 数据 2-3 / 对比 1-2 / 结尾 1':'封面 1 / 背景 1 / 要点交替 3-4 / 小结 1 / 结尾 1');
+  const inter=v.interaction>.7?'可计算：滑块改参数实时重算':(v.interaction>.4?'揭示式：点击显现答案/注释':'静态翻页');
+  return {t,trans,insert,framework,structure,inter,pool:pool.slice(0,5)};
+}
+function genDNA(){
+  const b=parseBrief();
+  const text=(b.topic+' '+b.aud+' '+b.pur+' '+$('req').value).trim();
+  DNA=buildDNA(text);const c=composeDNA(DNA);DNA._c=c;
+  const lines=['设计基因 · 场景：'+DNA.scene,''];
+  DNA_SPECS.forEach(sp=>{const v=DNA.vals[sp.k];lines.push('  '+sp.n+'：'+dnaLabel(sp,v)+' ('+v.toFixed(2)+')');lines.push('      依据：'+DNA.reasons[sp.k])});
+  lines.push('','匹配出的整套要素：');
+  lines.push('  匹配模板：'+c.t.name);lines.push('  框架：'+c.framework);
+  lines.push('  转场：'+(TPL.transitions[c.trans]||c.trans));
+  lines.push('  元素插入方式：'+INSERT_NAMES[c.insert]+'（'+INSERT_DESC[c.insert]+'）');
+  lines.push('  结构：'+c.structure);lines.push('  交互：'+c.inter);
+  lines.push('','相似模板 Top 5：');
+  c.pool.forEach(m=>lines.push('  '+m.s.toFixed(1)+'%  '+m.t.name));
+  $('geneReport').textContent=lines.join('\n');
+  drawRadar();
+  $('style').value=c.t.id;
+  if(outline){outline.style=c.t.id;outline.transition=c.trans;outline.insertion=c.insert;outline.keynote=c.t.id.startsWith('keynote');renderStage();renderFiles()}
+  log('设计基因已生成 · 10 维 / 科技感 '+dnaLabel(DNA_SPECS[9],DNA.vals.techfeel)+' → 转场 '+c.trans+' / 插入 '+c.insert);
+}
+function drawRadar(){
+  const cv=$('geneCanvas');if(!cv||!DNA)return;const g=cv.getContext('2d');const W=cv.width,H=cv.height;
+  g.clearRect(0,0,W,H);g.fillStyle='#080d18';g.fillRect(0,0,W,H);
+  const cx=W/2,cy=H/2+4,R=Math.min(W,H)/2-32,n=DNA_SPECS.length;
+  for(const ring of [.25,.5,.75,1]){g.beginPath();for(let i=0;i<n;i++){const a=-Math.PI/2+2*Math.PI*i/n;const x=cx+Math.cos(a)*R*ring,y=cy+Math.sin(a)*R*ring;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.strokeStyle='#1e3050';g.lineWidth=1;g.stroke()}
+  g.beginPath();for(let i=0;i<n;i++){const a=-Math.PI/2+2*Math.PI*i/n;const v=DNA.vals[DNA_SPECS[i].k];const x=cx+Math.cos(a)*R*v,y=cy+Math.sin(a)*R*v;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();
+  g.fillStyle='rgba(34,211,238,.28)';g.fill();g.strokeStyle='#22d3ee';g.lineWidth=2;g.stroke();
+  g.font='9px Microsoft YaHei';g.fillStyle='#8fa8c8';g.textAlign='center';g.textBaseline='middle';
+  DNA_SPECS.forEach((sp,i)=>{const a=-Math.PI/2+2*Math.PI*i/n;const x=cx+Math.cos(a)*(R+14),y=cy+Math.sin(a)*(R+12);g.fillText(sp.n,x,y)});
+}
+
+</script>
+</body>
+</html>

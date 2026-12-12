@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>民航运行控制数字化转型</title><style>:root{--bg:#FAF1E2;--fg:#8E2D1F;--mut:#E8D7B6;--acc:#B53D2A;--card:#8E2D1F;--bd:#E8D7B6;--font:Segoe UI, Microsoft YaHei, sans-serif;--radius:6px}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)}
+.slide{position:absolute;inset:0;padding:8vh 9vw;display:none;flex-direction:column;justify-content:center}
+.slide.active{display:flex}
+.kicker{font-size:1.3vw;letter-spacing:.22em;color:var(--acc);text-transform:uppercase;margin-bottom:2vh}
+h1{font-size:5.4vw;margin:0;line-height:1.15;font-weight:700}
+.cover .line,.closing .line{width:8vw;height:5px;background:var(--acc);margin:3vh 0}
+.cover .meta{font-size:1.6vw;color:var(--mut)}
+.closing{text-align:center;align-items:center}.closing h1{font-size:6vw}.closing p{font-size:1.6vw;color:var(--mut)}
+.head{display:flex;align-items:center;gap:2vw;margin-bottom:5vh;border-bottom:2px solid var(--bd);padding-bottom:2vh}
+.head .idx{font-size:1.4vw;color:var(--acc);font-weight:700}
+.head h2{font-size:3vw;margin:0;line-height:1.2}
+.bl{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:2vh}
+.bl li{font-size:1.9vw;line-height:1.5;display:flex;align-items:flex-start;gap:1.5vw}
+.bl .dot{flex:none;width:2.4vw;height:2.4vw;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-size:1vw;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(18vw,1fr));gap:2vw}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:var(--radius);padding:2.4vw}
+.card .ct{font-size:1.8vw;font-weight:700;margin-bottom:1vh;color:var(--acc)}
+.card .cd{font-size:1.3vw;line-height:1.6;color:var(--mut)}
+.stats{display:flex;gap:3vw;flex-wrap:wrap}
+.stat{flex:1;min-width:14vw;text-align:center;border-right:2px solid var(--bd);padding:2vh 1vw}
+.stat:last-child{border:none}
+.stat .sv{font-size:5vw;font-weight:700;color:var(--acc);line-height:1}
+.stat .sl{font-size:1.4vw;color:var(--mut);margin-top:1.5vh}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+.cmp .col{border:2px solid var(--bd);border-radius:var(--radius);padding:2.4vw;background:var(--card)}
+.cmp h3{font-size:2vw;color:var(--acc);margin:0 0 2vh}
+.cmp ul{margin:0;padding-left:1.5vw}.cmp li{font-size:1.5vw;line-height:1.8}
+.tl{display:flex;flex-direction:column;gap:2.4vh;border-left:3px solid var(--acc);padding-left:3vw}
+.ti{display:flex;gap:2vw;align-items:baseline;position:relative}
+.ti:before{content:'';position:absolute;left:-3.5vw;top:.6vw;width:1vw;height:1vw;border-radius:50%;background:var(--acc)}
+.ti .tt{font-size:1.6vw;font-weight:700;color:var(--acc);min-width:8vw}
+.ti .tx{font-size:1.7vw}
+.pnum{position:absolute;bottom:3vh;right:4vw;font-size:1vw;color:var(--mut)}
+.nav{position:fixed;bottom:2vh;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:9;opacity:.35;transition:.2s}
+.nav:hover{opacity:1}.nav button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer}
+.imgwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;min-height:0}
+.imgwrap img{max-width:100%;max-height:62vh;object-fit:contain;border-radius:var(--radius);border:2px solid var(--bd);box-shadow:0 12px 48px rgba(0,0,0,.35)}
+.imgwrap .imgcap{font-size:1.4vw;color:var(--mut)}
+.imgwrap .imgmiss{font-size:1.6vw;color:var(--mut);border:2px dashed var(--bd);border-radius:var(--radius);padding:6vh 8vw}
+@media(max-width:800px){h1{font-size:8vw}.bl li{font-size:3.5vw}.head h2{font-size:5vw}}
+
+/* 渐隐渐显：松柔过渡，苹果发布会基础转场 */
+.slide{opacity:0;transform:translateZ(0);transition:opacity .55s ease}
+.slide.active{opacity:1}
+/* 神奇移动：核心元素（标题/KPI）从下方平滑上移并淡入，近似 Magic Move */
+body.t-magic .slide .kicker,body.t-magic .slide h1,body.t-magic .slide .head h2,
+body.t-magic .slide .bigword,body.t-magic .slide .kpi{
+  transform:translateY(34px) scale(.96);opacity:0;
+  transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s ease;
+}
+body.t-magic .slide.active .kicker,body.t-magic .slide.active h1,
+body.t-magic .slide.active .head h2,body.t-magic .slide.active .bigword,
+body.t-magic .slide.active .kpi{transform:translateY(0) scale(1);opacity:1}
+/* 构件逐条出现：bullets / cards 依序显现 */
+body.t-build .slide.active .bl li,body.t-build .slide.active .card,
+body.t-build .slide.active .ti,body.t-build .slide.active .stat{
+  opacity:0;transform:translateY(18px);
+  animation:knBuild .5s ease forwards;
+}
+body.t-build .slide.active .bl li:nth-child(1),body.t-build .slide.active .card:nth-child(1),
+body.t-build .slide.active .ti:nth-child(1),body.t-build .slide.active .stat:nth-child(1){animation-delay:.12s}
+body.t-build .slide.active .bl li:nth-child(2),body.t-build .slide.active .card:nth-child(2),
+body.t-build .slide.active .ti:nth-child(2),body.t-build .slide.active .stat:nth-child(2){animation-delay:.26s}
+body.t-build .slide.active .bl li:nth-child(3),body.t-build .slide.active .card:nth-child(3),
+body.t-build .slide.active .ti:nth-child(3),body.t-build .slide.active .stat:nth-child(3){animation-delay:.40s}
+body.t-build .slide.active .bl li:nth-child(4),body.t-build .slide.active .card:nth-child(4),
+body.t-build .slide.active .ti:nth-child(4),body.t-build .slide.active .stat:nth-child(4){animation-delay:.54s}
+body.t-build .slide.active .bl li:nth-child(5),body.t-build .slide.active .card:nth-child(5),
+body.t-build .slide.active .ti:nth-child(5),body.t-build .slide.active .stat:nth-child(5){animation-delay:.68s}
+@keyframes knBuild{to{opacity:1;transform:translateY(0)}}
+
+/* ============ 3D 转场族：伪 3D 建立空间感，零依赖 ============ */
+/* 3D 翻页：整页绕 Y 轴翻转，像翻一本实体册子 */
+body.t-flip3d{perspective:1800px}
+body.t-flip3d .slide{opacity:0;transform-origin:50% 50%;transform:rotateY(-78deg) scale(.92);
+  transition:transform .75s cubic-bezier(.22,.8,.24,1),opacity .45s ease;backface-visibility:hidden}
+body.t-flip3d .slide.active{opacity:1;transform:rotateY(0) scale(1)}
+/* 唱片封面流：当前页正对，两侧页面斜着退到远处 */
+body.t-coverflow{perspective:1600px}
+body.t-coverflow .slide{opacity:0;transform:rotateY(42deg) translateZ(-340px) translateX(18%);
+  transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s ease}
+body.t-coverflow .slide.active{opacity:1;transform:rotateY(0) translateZ(0) translateX(0)}
+/* 景深推近：从远处推近并虚焦转清晰，适合「揭示」类内容 */
+body.t-depth .slide{opacity:0;transform:translateZ(-420px) scale(.86);filter:blur(10px);
+  transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .5s ease,filter .6s ease}
+body.t-depth .slide.active{opacity:1;transform:translateZ(0) scale(1);filter:blur(0)}
+
+/* ============ 科技转场族（基因驱动） ============ */
+/* 扫描线揭示：一道亮线自上而下扫过，内容随之显现 */
+body.t-scan .slide{opacity:0;clip-path:inset(0 0 100% 0);transition:clip-path .8s cubic-bezier(.3,.7,.2,1),opacity .3s}
+body.t-scan .slide.active{opacity:1;clip-path:inset(0 0 0 0)}
+body.t-scan .slide.active:after{content:'';position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 24px var(--acc);
+  animation:techScan .8s cubic-bezier(.3,.7,.2,1) forwards;pointer-events:none}
+@keyframes techScan{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+/* 故障闪现：RGB 错位 + 抖动，硬核科技 */
+body.t-glitch .slide{opacity:0;transition:opacity .12s}
+body.t-glitch .slide.active{opacity:1;animation:techGlitch .5s steps(2,end) 1}
+@keyframes techGlitch{
+  0%{opacity:0;transform:translate(0,0);filter:none}
+  20%{opacity:1;transform:translate(-6px,2px);filter:drop-shadow(4px 0 var(--acc)) drop-shadow(-4px 0 #ff2e88)}
+  40%{transform:translate(5px,-2px)}
+  60%{transform:translate(-3px,1px);filter:drop-shadow(-3px 0 var(--acc))}
+  80%{transform:translate(2px,0)}
+  100%{opacity:1;transform:translate(0,0);filter:none}}
+/* 全息浮现：缩放 + 发光，轻盈未来感 */
+body.t-hologram .slide{opacity:0;transform:scale(.94);filter:brightness(1.6);
+  transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1),filter .6s}
+body.t-hologram .slide.active{opacity:1;transform:scale(1);filter:brightness(1)}
+body.t-hologram .slide.active .head h2,body.t-hologram .slide.active h1{
+  text-shadow:0 0 18px var(--acc),0 0 42px var(--acc)}
+/* 打字机：标题逐字打出（配合 cursor） */
+body.t-typewriter .slide .head h2,body.t-typewriter .slide h1{
+  overflow:hidden;white-space:nowrap;width:0;
+  animation:typeIn 1.1s steps(40,end) forwards}
+body.t-typewriter .slide.active .head h2,body.t-typewriter .slide.active h1{
+  border-right:3px solid var(--acc)}
+@keyframes typeIn{to{width:100%}}
+/* 数据流入场：要点从右侧依次滑入 */
+body.t-dataflow .slide.active .bl li,body.t-dataflow .slide.active .card,
+body.t-dataflow .slide.active .ti,body.t-dataflow .slide.active .stat{
+  opacity:0;transform:translateX(36px);animation:dataIn .55s cubic-bezier(.2,.8,.2,1) forwards}
+body.t-dataflow .slide.active .bl li:nth-child(1),body.t-dataflow .slide.active .card:nth-child(1),
+body.t-dataflow .slide.active .ti:nth-child(1),body.t-dataflow .slide.active .stat:nth-child(1){animation-delay:.1s}
+body.t-dataflow .slide.active .bl li:nth-child(2),body.t-dataflow .slide.active .card:nth-child(2),
+body.t-dataflow .slide.active .ti:nth-child(2),body.t-dataflow .slide.active .stat:nth-child(2){animation-delay:.24s}
+body.t-dataflow .slide.active .bl li:nth-child(3),body.t-dataflow .slide.active .card:nth-child(3),
+body.t-dataflow .slide.active .ti:nth-child(3),body.t-dataflow .slide.active .stat:nth-child(3){animation-delay:.38s}
+body.t-dataflow .slide.active .bl li:nth-child(4),body.t-dataflow .slide.active .card:nth-child(4),
+body.t-dataflow .slide.active .ti:nth-child(4),body.t-dataflow .slide.active .stat:nth-child(4){animation-delay:.52s}
+body.t-dataflow .slide.active .bl li:nth-child(5),body.t-dataflow .slide.active .card:nth-child(5),
+body.t-dataflow .slide.active .ti:nth-child(5),body.t-dataflow .slide.active .stat:nth-child(5){animation-delay:.66s}
+@keyframes dataIn{to{opacity:1;transform:translateX(0)}}
+
+/* ============ 元素插入方式（由基因 insertion 参数注入 body class i-*） ============ */
+body.i-rise .slide.active .bl li,body.i-rise .slide.active .card,
+body.i-rise .slide.active .ti,body.i-rise .slide.active .stat{
+  opacity:0;transform:translateY(20px);animation:insRise .5s ease forwards}
+body.i-rise .slide.active .bl li:nth-child(2),body.i-rise .slide.active .card:nth-child(2){animation-delay:.14s}
+body.i-rise .slide.active .bl li:nth-child(3),body.i-rise .slide.active .card:nth-child(3){animation-delay:.28s}
+body.i-rise .slide.active .bl li:nth-child(4),body.i-rise .slide.active .card:nth-child(4){animation-delay:.42s}
+@keyframes insRise{to{opacity:1;transform:translateY(0)}}
+body.i-scan .slide.active .head,body.i-scan .slide.active .bl,body.i-scan .slide.active .cards{
+  opacity:0;clip-path:inset(0 100% 0 0);animation:insScan .7s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes insScan{to{opacity:1;clip-path:inset(0 0 0 0)}}
+body.i-glitch .slide.active .head h2,body.i-glitch .slide.active .bl li,body.i-glitch .slide.active .card{
+  animation:insGlitch .45s steps(2,end) both}
+@keyframes insGlitch{0%{opacity:0;transform:translateX(-8px)}50%{opacity:1;transform:translateX(6px);filter:drop-shadow(3px 0 var(--acc))}100%{opacity:1;transform:none;filter:none}}
+body.i-hologram .slide.active .card,body.i-hologram .slide.active .stat,body.i-hologram .slide.active .bigword{
+  animation:insHolo .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes insHolo{0%{opacity:0;transform:scale(.86) translateY(14px);filter:brightness(2)}100%{opacity:1;transform:none;filter:brightness(1)}}
+body.i-dataflow .slide.active .bl li,body.i-dataflow .slide.active .card{
+  opacity:0;transform:translateX(32px);animation:dataIn .55s cubic-bezier(.2,.8,.2,1) forwards}
+body.i-dataflow .slide.active .bl li:nth-child(2),body.i-dataflow .slide.active .card:nth-child(2){animation-delay:.16s}
+body.i-dataflow .slide.active .bl li:nth-child(3),body.i-dataflow .slide.active .card:nth-child(3){animation-delay:.32s}
+body.i-typewriter .slide.active .head h2,body.i-typewriter .slide.active h1{
+  overflow:hidden;white-space:nowrap;width:0;border-right:3px solid var(--acc);
+  animation:typeIn 1s steps(36,end) forwards}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;clip-path:none!important;opacity:1!important}}
+
+/* 氛围层永远在内容之下，且不拦截任何点击 */
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.amb>*{position:absolute;inset:0}
+.amb canvas{width:100%;height:100%;display:block}
+.slide{z-index:1}
+.pnum,.nav{z-index:5}
+/* —— 银河光带 —— */
+body.a-nebula .amb i:nth-child(1){left:-30%;right:-30%;top:-12vh;height:62vh;border-radius:50%;
+  background:linear-gradient(100deg,transparent 0,var(--acc) 32%,transparent 72%);
+  filter:blur(70px);opacity:.26;animation:ambDrift1 26s ease-in-out infinite alternate}
+body.a-nebula .amb i:nth-child(2){left:-35%;right:-25%;bottom:-18vh;height:58vh;border-radius:50%;
+  background:linear-gradient(80deg,transparent 0,var(--mut) 42%,transparent 78%);
+  filter:blur(80px);opacity:.2;animation:ambDrift2 34s ease-in-out infinite alternate}
+@keyframes ambDrift1{0%{transform:translate3d(-4%,0,0) rotate(-6deg)}100%{transform:translate3d(6%,5vh,0) rotate(4deg)}}
+@keyframes ambDrift2{0%{transform:translate3d(5%,0,0) rotate(5deg)}100%{transform:translate3d(-6%,-4vh,0) rotate(-5deg)}}
+/* —— 极光流动 —— */
+body.a-aurora .amb i:nth-child(1){top:-25vh;left:-10%;width:70%;height:90vh;border-radius:50%;
+  background:var(--acc);filter:blur(110px);opacity:.16;animation:ambAur1 22s ease-in-out infinite alternate}
+body.a-aurora .amb i:nth-child(2){bottom:-30vh;right:-12%;width:75%;height:95vh;border-radius:50%;
+  background:var(--mut);filter:blur(120px);opacity:.14;animation:ambAur2 28s ease-in-out infinite alternate}
+body.a-aurora .amb i:nth-child(3){top:20vh;left:30%;width:45%;height:60vh;border-radius:50%;
+  background:var(--acc);filter:blur(130px);opacity:.09;animation:ambAur1 31s ease-in-out infinite alternate-reverse}
+@keyframes ambAur1{0%{transform:translate3d(-8%,-4%,0) scale(.9)}100%{transform:translate3d(10%,6%,0) scale(1.15)}}
+@keyframes ambAur2{0%{transform:translate3d(8%,4%,0) scale(1.1)}100%{transform:translate3d(-10%,-6%,0) scale(.88)}}
+/* —— 科技网格 —— */
+body.a-grid .amb i:nth-child(1){inset:-60px;
+  background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);
+  background-size:56px 56px;opacity:.42;animation:ambGrid 24s linear infinite}
+body.a-grid .amb i:nth-child(2){left:0;right:0;top:0;height:22vh;
+  background:linear-gradient(180deg,transparent,var(--acc) 55%,transparent);opacity:.1;
+  animation:ambSweep 9s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes ambGrid{to{transform:translate3d(56px,56px,0)}}
+@keyframes ambSweep{0%{transform:translateY(-24vh)}100%{transform:translateY(108vh)}}
+/* —— 粒子 / 星野：canvas 绘制 —— */
+body.a-particles .amb canvas,body.a-starfield .amb canvas{opacity:.85}
+
+/* ============ 可读性保护：动效不压文字 ============ */
+body.has-amb .amb:after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 62% at 50% 50%,var(--bg) 0,transparent 78%);opacity:.62}
+body.has-amb .slide h1,body.has-amb .slide h2,body.has-amb .slide .bigword,
+body.has-amb .slide .kpi,body.has-amb .slide .sv,body.has-amb .slide .bl li,
+body.has-amb .slide .meta,body.has-amb .slide .cd,body.has-amb .slide .tx,
+body.has-amb .slide .kpi-label,body.has-amb .slide .sl{
+  text-shadow:0 2px 16px var(--bg),0 0 3px var(--bg)}
+body.has-amb .slide .card,body.has-amb .slide .col,body.has-amb .slide .stat{
+  background:color-mix(in srgb,var(--card) 84%,transparent);backdrop-filter:blur(8px)}
+body.has-amb .slide .head{border-bottom-color:color-mix(in srgb,var(--bd) 60%,transparent)}
+
+/* ============ 时间轴自动播放 ============ */
+.tlbar{position:fixed;left:0;right:0;bottom:0;height:3px;z-index:6;background:transparent;pointer-events:none}
+.tlbar b{display:block;height:100%;width:0;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.tltip{position:fixed;left:50%;bottom:7.5vh;transform:translateX(-50%);z-index:6;
+  font-size:12px;letter-spacing:.08em;color:var(--mut);background:color-mix(in srgb,var(--card) 88%,transparent);
+  border:1px solid var(--bd);border-radius:999px;padding:5px 14px;opacity:0;transition:opacity .35s;pointer-events:none}
+.tltip.on{opacity:.9}
+</style></head><body class="t-build i-rise a-grid has-amb" data-amb="grid" data-autoplay="0"><div class="amb"><i></i><i></i><i></i></div><section class="slide" data-idx="0" data-hold="4.0"><div class="cover"><div class="kicker">内部培训分享PPT大纲｜面向运行控制团队｜建议时长60分钟</div><h1>民航运行控制数字化转型</h1><div class="line"></div><div class="meta">内部培训分享PPT大纲｜面向运行控制团队｜建议时长60分钟</div></div><div class="pnum">01 / 22</div></section><section class="slide" data-idx="1" data-hold="16.2"><div class="head"><span class="idx">02</span><h2>分享定位与培训目标</h2></div><ul class="bl"><li><span class="dot">1</span>本大纲用于运控中心内部培训，面向签派放行、计划控制、航班监控、维修协同、流量协调及值班管理岗位。</li><li><span class="dot">2</span>整体按60分钟设计，可压缩至40分钟（保留第二、四、五部分），也可扩展至90分钟（增加系统演示与席位讨论）。</li><li><span class="dot">3</span>培训目标如下。</li><li><span class="dot">4</span>讲清数字化转型在运控业务中的具体所指，与“上一套系统”“把表格搬到电脑上”区分开。</li></ul><div class="pnum">02 / 22</div></section><section class="slide" data-idx="2" data-hold="19.8"><div class="head"><span class="idx">03</span><h2>分享定位与培训目标（续）</h2></div><ul class="bl"><li><span class="dot">1</span>让各席位对号入座：本岗位哪些环节会被改造，改造后判断依据和动作有什么变化。</li><li><span class="dot">2</span>明确责任边界：工具输出是辅助，放行与运行决策的责任不因工具变化而转移。</li><li><span class="dot">3</span>形成配合要求：提需求、报数据异常、复核系统结论，三者都是岗位职责的一部分。</li><li><span class="dot">4</span>编写原则：所有内容按“业务问题—数据与工具—岗位动作”组织，不铺陈技术名词。涉及本单位系统名称、运行指标和案例数据的位置，由业务部门按实际情况填写，不使用估算值。</li></ul><div class="pnum">03 / 22</div></section><section class="slide" data-idx="3" data-hold="14.9"><div class="head"><span class="idx">04</span><h2>整体结构与时间分配</h2></div><ul class="bl"><li><span class="dot">1</span>表1 培训结构与时间分配</li><li><span class="dot">2</span>模块 | 对应页码 | 建议时长 | 讲授重点</li><li><span class="dot">3</span>开场 | 1—2 | 5分钟 | 培训目标与贯穿全场的问题</li><li><span class="dot">4</span>为什么转 | 3—6 | 10分钟 | 运行环境变化、当前痛点、数字化含义</li><li><span class="dot">5</span>转什么 | 7—11 | 12分钟 | 五层能力版图与各层业务含义</li></ul><div class="pnum">04 / 22</div></section><section class="slide" data-idx="4" data-hold="17.2"><div class="head"><span class="idx">05</span><h2>整体结构与时间分配（续）</h2></div><ul class="bl"><li><span class="dot">1</span>场景落地 | 12—17 | 20分钟 | 分席位的具体改造点，培训主体</li><li><span class="dot">2</span>岗位影响与风险 | 18—19 | 7分钟 | 工作方式变化、责任红线</li><li><span class="dot">3</span>推进与收束 | 20—21 | 6分钟 | 推进节奏、配合要求、答疑</li><li><span class="dot">4</span>全篇共21页。第四部分为主体，讲授时应保证不少于20分钟；第六部分的时间应按实际需要从答疑中预留，不宜压缩。</li></ul><div class="pnum">05 / 22</div></section><section class="slide" data-idx="5" data-hold="4.0"><div class="head"><span class="idx">06</span><h2>逐页内容大纲</h2></div><ul class="bl"></ul><div class="pnum">06 / 22</div></section><section class="slide" data-idx="6" data-hold="13.9"><div class="head"><span class="idx">07</span><h2>开场（PPT第1—2页）</h2></div><ul class="bl"><li><span class="dot">1</span>PPT第1页｜封面</li><li><span class="dot">2</span>主标题“民航运行控制数字化转型”，副标题“运控业务内部培训分享”，落款为运行控制部与日期。</li><li><span class="dot">3</span>讲授提示：开场不介绍技术，先用一句话定调——今天讲的每一个变化，最终都会落到某个席位的具体动作上。</li><li><span class="dot">4</span>PPT第2页｜培训说明</li><li><span class="dot">5</span>页面要点：</li></ul><div class="pnum">07 / 22</div></section><section class="slide" data-idx="7" data-hold="17.2"><div class="head"><span class="idx">08</span><h2>开场（PPT第1—2页）（续）</h2></div><ul class="bl"><li><span class="dot">1</span>培训对象与席位分布，说明内容按席位展开。</li><li><span class="dot">2</span>三个贯穿全场的问题：我们现在靠什么做决定；哪些环节的信息还不在一处；工具给出结论后，人还要判断什么。</li><li><span class="dot">3</span>约定：涉及具体系统、指标与案例的内容，以本部门实际情况为准，本场只讲业务逻辑。</li><li><span class="dot">4</span>讲授提示：把三个问题写在白板或页面上，后面每个模块结束前回指一次，让听众始终知道讲到哪一步。</li></ul><div class="pnum">08 / 22</div></section><section class="slide" data-idx="8" data-hold="20.0"><div class="head"><span class="idx">09</span><h2>为什么转（PPT第3—6页）</h2></div><ul class="bl"><li><span class="dot">1</span>PPT第3页｜行业背景与政策方向</li><li><span class="dot">2</span>页面要点：</li><li><span class="dot">3</span>智慧民航建设总体方向对运行数据共享、运行协同和安全智慧监管提出要求。</li><li><span class="dot">4</span>行业通行做法：运行数据集中管理、航班全流程监控、气象与流量信息融合使用。</li><li><span class="dot">5</span>对运控的含义：从各席位各自掌握一部分信息，转为同一套数据支撑同一套判断。</li><li><span class="dot">6</span>讲授提示：只讲与运控职责直接相关的部分，不展开行业宏观数据，避免变成政策宣讲。</li><li><span class="dot">7</span>PPT第4页｜运行环境的变化</li><li><span class="dot">8</span>页面要点：</li><li><span class="dot">9</span>航班量与航线结构变化，带来放行与监控工作量的持续增长。</li><li><span class="dot">10</span>复杂天气与空域流量限制对计划稳定性的影响加大，临时调整频次上升。</li><li><span class="dot">11</span>多基地、多机型运行下，飞机、机组、机位、地面保障的联动约束增多。</li><li><span class="dot">12</span>运行标准与监管要求趋严，过程记录与可追溯要求提高。</li><li><span class="dot">13</span>讲授提示：结合本部门近两年的实际运行情况逐条讲，每条后面补一句“这一条我们目前是怎么应对的”，避免停留在概念层面。</li><li><span class="dot">14</span>PPT第5页｜当前运行模式的六个痛点</li><li><span class="dot">15</span>页面要点：</li></ul><div class="pnum">09 / 22</div></section><section class="slide" data-idx="9" data-hold="20.0"><div class="head"><span class="idx">10</span><h2>为什么转（PPT第3—6页）（续）</h2></div><ul class="bl"><li><span class="dot">1</span>信息分散：签派、机务、机组、机场、气象、流量信息分布在多个系统与群组，依靠人工汇总。</li><li><span class="dot">2</span>人工负荷集中：报文解析、通告筛查、资源核对占据大量值班时间。</li><li><span class="dot">3</span>预警偏事后：异常多在航班已受到影响后才被发现，前置判断不足。</li><li><span class="dot">4</span>判断依赖个人经验：绕飞、备降、调机等决策的经验难以沉淀和传递。</li><li><span class="dot">5</span>协同留痕不足：电话与即时消息传递的特情信息，事后难以完整还原。</li><li><span class="dot">6</span>复盘成本高：运行数据分散，指标统计与事件溯源耗时长。</li><li><span class="dot">7</span>讲授提示：每条痛点请对应席位举一个近期例子，控制在1分钟内。落点是这条痛点对应后面哪一项改造，避免开成吐槽会。</li><li><span class="dot">8</span>PPT第6页｜数字化的含义与本次边界</li><li><span class="dot">9</span>页面要点：</li><li><span class="dot">10</span>电子化：载体变化，纸质表单变为电子表单。</li><li><span class="dot">11</span>信息化：单个流程线上化，系统之间各自成岛。</li><li><span class="dot">12</span>数字化：数据打通、状态可感知、判断可辅助、过程可追溯、结果可复盘。</li><li><span class="dot">13</span>本次分享边界：讲业务逻辑与岗位动作，不讲系统技术架构。</li><li><span class="dot">14</span>一条底线：工具辅助判断，责任仍在持证人员。</li><li><span class="dot">15</span>讲授提示：用本部门一个真实流程走一遍三个层次，让听众对自己所在环节的位置有直观感受，再进入能力版图。</li></ul><div class="pnum">10 / 22</div></section><section class="slide" data-idx="10" data-hold="20.0"><div class="head"><span class="idx">11</span><h2>转什么：能力版图（PPT第7—11页）</h2></div><ul class="bl"><li><span class="dot">1</span>PPT第7页｜五层能力版图</li><li><span class="dot">2</span>表2 运控数字化五层能力版图</li><li><span class="dot">3</span>层级 | 主要内容 | 对运控的作用</li><li><span class="dot">4</span>数据底座 | 航班、飞机、机组、气象、通告、流量、保障等数据的统一口径与治理 | 同一份数据支撑各席位判断</li><li><span class="dot">5</span>感知预警 | 运行风险的自动识别、分级与推送 | 把发现问题的时点前移</li><li><span class="dot">6</span>决策支持 | 计划校验、放行风险筛查、改航备降与资源方案测算 | 缩短判断时间，减少遗漏</li><li><span class="dot">7</span>协同处置 | 特情处置流程线上化、跨部门信息同步、过程留痕 | 减少信息偏差，责任清晰</li><li><span class="dot">8</span>分析复盘 | 指标自动统计、事件溯源、趋势分析与仿真推演 | 把经验沉淀为可复用规则</li><li><span class="dot">9</span>讲授提示：强调五层是依赖关系。数据底座不牢，上层工具都会退化成“又一个要填的系统”，这是很多单位上线后使用率低的主要原因。</li><li><span class="dot">10</span>PPT第8页｜数据底座</li><li><span class="dot">11</span>页面要点：</li><li><span class="dot">12</span>数据范围：航班计划与动态、飞机状态与保留项目、机组资质与执勤期、气象与预报、航行通告、流量限制、机场与地面保障。</li><li><span class="dot">13</span>关键工作：口径统一（同一指标只有一个定义）、来源明确、更新时效、质量校验、权限分级。</li><li><span class="dot">14</span>业务侧职责：提出口径需求、发现并上报异常数据、复核关键字段。</li><li><span class="dot">15</span>常见问题：同名不同义、手工补录无标记、时间基准不一致。</li><li><span class="dot">16</span>讲授提示：举一个因时间基准或状态口径不一致导致判断偏差的例子，说明数据问题最终都表现为运行问题，不只是技术问题。</li><li><span class="dot">17</span>PPT第9页｜感知预警</li><li><span class="dot">18</span>页面要点：</li><li><span class="dot">19</span>分级：提示、关注、告警、需处置四级，对应不同的响应动作与时限。</li></ul><div class="pnum">11 / 22</div></section><section class="slide" data-idx="11" data-hold="20.0"><div class="head"><span class="idx">12</span><h2>转什么：能力版图（PPT第7—11页）（续）</h2></div><ul class="bl"><li><span class="dot">1</span>维度：天气（雷雨、大风、低能见、积冰、跑道状况）、机场与通告条件、飞机故障与保留、流量与时刻、机组值勤期与资质、燃油与备降场。</li><li><span class="dot">2</span>设计原则：可解释（说明触发原因与依据数据）、可关闭（明确处置动作与责任人）、不刷屏（分级与去重）。</li><li><span class="dot">3</span>席位动作：接收—核实—处置—关闭，形成闭环；不得长期滞留未关闭告警。</li><li><span class="dot">4</span>讲授提示：提醒“告警多不等于预警好”。要讲清一条告警从触发到关闭由谁负责，否则系统上线后会被值班员直接忽略。</li><li><span class="dot">5</span>PPT第10页｜决策支持</li><li><span class="dot">6</span>页面要点：</li><li><span class="dot">7</span>计划端：航班计划可行性校验、运力与机组匹配、计划变更的连锁影响评估。</li><li><span class="dot">8</span>放行端：放行条件自动筛查、性能与燃油测算辅助、放行资料整合、关键风险提示。</li><li><span class="dot">9</span>异常端：改航、备降、返航方案比对，地面等待与调时方案测算。</li><li><span class="dot">10</span>资源端：飞机调配、机组调整、机位与保障资源联动。</li><li><span class="dot">11</span>输出形式：给出方案比对与依据，而不是一个无法追问的单一结论。</li><li><span class="dot">12</span>讲授提示：强调工具要“给方案、给依据、给不确定性”，人的作用是在方案之间作选择和承担责任，这一点决定了工具设计得好不好用。</li><li><span class="dot">13</span>PPT第11页｜协同处置与分析复盘</li><li><span class="dot">14</span>页面要点：</li><li><span class="dot">15</span>协同：统一工作台、任务分派、状态共享、时间戳留痕。</li><li><span class="dot">16</span>应急：大面积延误、恶劣天气、机场关闭、飞机故障的流程化处置。</li><li><span class="dot">17</span>复盘：运行指标自动采集、事件时间线自动还原、偏差原因分析。</li><li><span class="dot">18</span>闭环：复盘结论回流到规则与阈值，形成下一轮改进。</li><li><span class="dot">19</span>讲授提示：说明留痕不是增加负担，而是把事后解释的成本前移到过程记录，遇到运行差错调查时差别很明显。</li></ul><div class="pnum">12 / 22</div></section><section class="slide" data-idx="12" data-hold="20.0"><div class="head"><span class="idx">13</span><h2>场景落地（PPT第12—17页）</h2></div><ul class="bl"><li><span class="dot">1</span>PPT第12页｜计划控制席</li><li><span class="dot">2</span>页面要点：</li><li><span class="dot">3</span>计划编制：多基地运力与机组可用性校验，过站时间与机场保障能力匹配。</li><li><span class="dot">4</span>计划调整：航班合并、取消、调机的连锁影响评估，改一处看到影响几处。</li><li><span class="dot">5</span>高峰时段：早出港集中时段的资源冲突提前暴露。</li><li><span class="dot">6</span>关注点：计划稳定性与后续调整成本之间的权衡。</li><li><span class="dot">7</span>讲授提示：以早出港高峰为例，说明“提前一天发现的冲突”与“当天早上发现的冲突”在处置成本上的差别。</li><li><span class="dot">8</span>PPT第13页｜签派放行席</li><li><span class="dot">9</span>页面要点：</li><li><span class="dot">10</span>集成化放行工作台：气象、通告、机场、飞机、机组信息同屏呈现。</li><li><span class="dot">11</span>风险筛查：起飞机场、目的地与备降场天气，跑道状况，保留项目影响，燃油与备降距离。</li><li><span class="dot">12</span>资料整合与核对：放行资料一键生成，人工复核关键项。</li><li><span class="dot">13</span>复核清单：把“必须人看的项目”固定下来，避免只依赖工具结论。</li><li><span class="dot">14</span>讲授提示：明确放行结论的责任归属，讲清工具筛查与签派员判断各自负责什么，这是本页最重要的落点。</li><li><span class="dot">15</span>PPT第14页｜航班监控席</li><li><span class="dot">16</span>页面要点：</li><li><span class="dot">17</span>态势一张图：航班位置、状态、异常集中呈现，减少多系统切换。</li><li><span class="dot">18</span>分级跟踪：按影响程度决定监控密度，避免平均用力。</li><li><span class="dot">19</span>异常处置：偏航、备降、空中等待、返航的快速评估与信息同步。</li><li><span class="dot">20</span>交接班：状态与待办随数据交接，减少口头交代的遗漏。</li><li><span class="dot">21</span>讲授提示：讲清“监控不是盯屏幕”，而是按风险分配注意力；可以请监控席同事讲一次他如何判断先看哪几个航班。</li></ul><div class="pnum">13 / 22</div></section><section class="slide" data-idx="13" data-hold="20.0"><div class="head"><span class="idx">14</span><h2>场景落地（PPT第12—17页）（续）</h2></div><ul class="bl"><li><span class="dot">1</span>PPT第15页｜维修协同</li><li><span class="dot">2</span>页面要点：</li><li><span class="dot">3</span>故障与保留信息自动同步，运行影响前置评估，不等航班临近才知晓。</li><li><span class="dot">4</span>保留项目对航路、机场、性能的限制提示。</li><li><span class="dot">5</span>停场维修计划与航班调整联动，避免计划与维修各自安排。</li><li><span class="dot">6</span>AOG处置：备件、机位、放行条件并行推进，状态共享。</li><li><span class="dot">7</span>讲授提示：说明运控与机务之间的信息不对称是处置延误的常见原因，数字化解决的是“谁在什么时候知道了什么”。</li><li><span class="dot">8</span>PPT第16页｜大面积延误与应急</li><li><span class="dot">9</span>页面要点：</li><li><span class="dot">10</span>触发条件与分级响应，明确谁启动、谁协调、谁对外发布。</li><li><span class="dot">11</span>受影响航班批量评估：取消、合并、顺延的连带影响一次看清。</li><li><span class="dot">12</span>机组与旅客保障联动：值勤期、后续衔接、过夜安排。</li><li><span class="dot">13</span>处置台账：动作、时间、责任人自动记录，事后可直接复盘。</li><li><span class="dot">14</span>讲授提示：用一次真实处置的时间线复盘，指出哪一步最耗时间，数字化之后改在哪一步，尽量不用假设案例。</li><li><span class="dot">15</span>PPT第17页｜运行品质与安全管理</li><li><span class="dot">16</span>页面要点：</li><li><span class="dot">17</span>指标自动采集：正常性、延误原因分布、放行偏差、告警处置时效。</li><li><span class="dot">18</span>安全信息数字化：报送、分类、跟踪、关闭全流程线上。</li><li><span class="dot">19</span>事件溯源：时间线自动还原，减少事后回忆误差。</li><li><span class="dot">20</span>趋势分析：季节性风险、基地差异、班次差异的对比。</li><li><span class="dot">21</span>讲授提示：把每个指标对应到具体席位动作，避免只看数字不看原因；指标异常时应回到流程找问题。</li></ul><div class="pnum">14 / 22</div></section><section class="slide" data-idx="14" data-hold="20.0"><div class="head"><span class="idx">15</span><h2>岗位影响与风险（PPT第18—19页）</h2></div><ul class="bl"><li><span class="dot">1</span>PPT第18页｜工作方式的三点变化</li><li><span class="dot">2</span>页面要点：</li><li><span class="dot">3</span>从“找信息”转向“校验信息”：判断信息是否完整、是否最新、是否彼此矛盾。</li><li><span class="dot">4</span>从“凭经验”转向“经验加规则”：把经验写成阈值、清单和处置模板。</li><li><span class="dot">5</span>从“个人判断”转向“可解释判断”：结论要能说明依据，交接和复盘才成立。</li><li><span class="dot">6</span>能力要求：数据辨识能力、工具使用能力、跨部门协同表达能力。</li><li><span class="dot">7</span>讲授提示：说明这不是取代资深签派员，而是把资深经验固化为可传承的规则，新人成长路径因此缩短。</li><li><span class="dot">8</span>PPT第19页｜风险与红线</li></ul><div class="pnum">15 / 22</div></section><section class="slide" data-idx="15" data-hold="20.0"><div class="head"><span class="idx">16</span><h2>岗位影响与风险（PPT第18—19页）（续）</h2></div><ul class="bl"><li><span class="dot">1</span>页面要点：</li><li><span class="dot">2</span>规章底线：辅助输出不作为放行依据，运行决策责任不因使用工具而转移。</li><li><span class="dot">3</span>数据风险：数据缺失、延迟、错误会放大判断偏差，关键数据必须核对来源。</li><li><span class="dot">4</span>系统依赖：系统宕机与功能失效时的人工预案必须可用，并定期演练。</li><li><span class="dot">5</span>模型局限：对极端与罕见特情识别能力弱，保持独立判断。</li><li><span class="dot">6</span>信息安全：运行数据与报文按权限使用，不越权查询、不外传。</li><li><span class="dot">7</span>讲授提示：这一页逐条讲，不做合并压缩，作为培训的底线要求；讲完可请大家复述与自己岗位最相关的一条。</li></ul><div class="pnum">16 / 22</div></section><section class="slide" data-idx="16" data-hold="20.0"><div class="head"><span class="idx">17</span><h2>推进与收束（PPT第20—21页）</h2></div><ul class="bl"><li><span class="dot">1</span>PPT第20页｜推进安排与配合要求</li><li><span class="dot">2</span>页面要点：</li><li><span class="dot">3</span>推进阶段：单模块试点—席位试用与反馈—迭代优化—全席位推广，具体节点按部门计划填写。</li><li><span class="dot">4</span>培训安排：分席位实操培训、版本更新宣贯、常见问题手册。</li><li><span class="dot">5</span>一线配合：问题反馈渠道、数据异常上报、使用规范执行、系统结论复核习惯。</li><li><span class="dot">6</span>工作机制：业务与技术定期对接，需求有入口、有回应、有结果反馈。</li><li><span class="dot">7</span>讲授提示：不说“配合系统上线”，而说“提需求、报问题”，让一线明确自己是需求方而不是被动使用者。</li></ul><div class="pnum">17 / 22</div></section><section class="slide" data-idx="17" data-hold="16.8"><div class="head"><span class="idx">18</span><h2>推进与收束（PPT第20—21页）（续）</h2></div><ul class="bl"><li><span class="dot">1</span>PPT第21页｜总结与答疑</li><li><span class="dot">2</span>页面要点：</li><li><span class="dot">3</span>转型的对象是运行流程和判断方式，不只是工具。</li><li><span class="dot">4</span>工具的价值取决于数据质量与使用规范，两者缺一不可。</li><li><span class="dot">5</span>安全责任始终在持证人员，辅助工具不改变责任归属。</li><li><span class="dot">6</span>答疑与后续培训安排。</li><li><span class="dot">7</span>讲授提示：预留不少于5分钟答疑，现场记录席位提出的具体问题，作为下一轮培训与需求收集的输入。</li></ul><div class="pnum">18 / 22</div></section><section class="slide" data-idx="18" data-hold="11.4"><div class="head"><span class="idx">19</span><h2>配套素材与准备清单</h2></div><ul class="bl"><li><span class="dot">1</span>表3 配套素材清单</li><li><span class="dot">2</span>素材 | 用途 | 准备要求</li><li><span class="dot">3</span>系统界面截图 | 场景页配图 | 使用脱敏后的实际界面，标注功能区名称</li><li><span class="dot">4</span>一次真实处置的时间线 | 应急页案例 | 隐去航班号、机组与旅客信息</li></ul><div class="pnum">19 / 22</div></section><section class="slide" data-idx="19" data-hold="11.2"><div class="head"><span class="idx">20</span><h2>配套素材与准备清单（续）</h2></div><ul class="bl"><li><span class="dot">1</span>告警样例 | 预警页说明 | 展示触发原因、分级与关闭动作</li><li><span class="dot">2</span>运行指标示例 | 复盘页说明 | 注明统计区间与数据口径</li><li><span class="dot">3</span>席位问题清单 | 答疑与后续培训 | 培训前一周向各席位收集</li></ul><div class="pnum">20 / 22</div></section><section class="slide" data-idx="20" data-hold="5.6"><div class="head"><span class="idx">21</span><h2>风险提示</h2></div><ul class="bl"><li><span class="dot">1</span>关于风险提示的关键事实（待补充）</li><li><span class="dot">2</span>与主题的关系</li><li><span class="dot">3</span>结论与建议</li></ul><div class="pnum">21 / 22</div></section><section class="slide" data-idx="21" data-hold="17.2"><div class="head"><span class="idx">22</span><h2>讲授注意事项</h2></div><ul class="bl"><li><span class="dot">1</span>时间控制：第二部分不超过10分钟，第四部分为主体，不得因前面展开而挤压场景落地时间。</li><li><span class="dot">2</span>数据口径：现场引用的数字须注明统计区间与来源，未确认的数据不讲、不估。</li><li><span class="dot">3</span>案例脱敏：航班号、机组、旅客及涉及单位的信息一律隐去。</li><li><span class="dot">4</span>不作承诺：对尚未上线的功能只讲方向和用途，不给时间承诺。</li><li><span class="dot">5</span>互动安排：每个模块结束留一个问题给对应席位回答，把讲授变成对话。</li></ul><div class="pnum">22 / 22</div></section><div class="nav"><button onclick="go(-1)">← 上一页</button><button onclick="go(1)">下一页 →</button></div><div class="tlbar"><b></b></div><div class="tltip"></div><script>
+let cur=0;const ss=document.querySelectorAll('.slide');ss[0]&&ss[0].classList.add('active');
+function go(d){if(!ss.length)return;ss[cur].classList.remove('active');cur=(cur+d+ss.length)%ss.length;ss[cur].classList.add('active')}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);if(e.key==='Home'){ss[cur].classList.remove('active');cur=0;ss[0].classList.add('active')}if(e.key==='End'){ss[cur].classList.remove('active');cur=ss.length-1;ss[cur].classList.add('active')}});
+let tx=0;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)go(dx<0?1:-1)});
+
+/* —— 氛围层 canvas：粒子聚散 / 深空星野 —— */
+(function(){
+  var cv=document.getElementById('ambCv');if(!cv)return;
+  var mode=document.body.getAttribute('data-amb');if(mode!=='particles'&&mode!=='starfield')return;
+  var g=cv.getContext('2d'),W=0,H=0,P=[],N=0;
+  var acc=(getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#00d4ff').trim();
+  var mut=(getComputedStyle(document.documentElement).getPropertyValue('--mut')||'#8fa8c8').trim();
+  function rs(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
+    N=Math.max(24,Math.min(mode==='starfield'?150:90,Math.round(W*H/16000)));
+    P=[];for(var i=0;i<N;i++)P.push({
+      x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*(mode==='starfield'?.16:.4),
+      vy:(Math.random()-.5)*(mode==='starfield'?.16:.4),
+      r:Math.random()*1.7+.5,a:Math.random()*.55+.2,ph:Math.random()*6.283});
+  }
+  rs();window.addEventListener('resize',rs);
+  var t=0;
+  function draw(){
+    t+=.016;g.clearRect(0,0,W,H);
+    for(var i=0;i<P.length;i++){
+      var p=P[i];p.x+=p.vx;p.y+=p.vy;
+      if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;
+      var tw=mode==='starfield'?(0.55+0.45*Math.sin(t*1.6+p.ph)):1;
+      g.globalAlpha=p.a*tw;g.fillStyle=(i%5===0)?mut:acc;
+      g.beginPath();g.arc(p.x,p.y,p.r,0,6.2832);g.fill();
+      if(mode==='particles'){
+        for(var j=i+1;j<P.length;j++){
+          var q=P[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;
+          if(d<16900){g.globalAlpha=(1-d/16900)*.17;g.strokeStyle=acc;g.lineWidth=1;
+            g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();}
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+/* —— 时间轴自动播放 —— */
+(function(){
+  var AUTO=parseFloat(document.body.getAttribute('data-autoplay')||'0');
+  var bar=document.querySelector('.tlbar b'),tip=document.querySelector('.tltip');
+  var sl=document.querySelectorAll('.slide');if(!sl.length)return;
+  var on=false,t0=0,raf=0,hold=6000;
+  function curHold(){var h=parseFloat(sl[cur].getAttribute('data-hold')||'6');return h*1000;}
+  function tipMsg(m){if(!tip)return;tip.textContent=m;tip.classList.add('on');
+    clearTimeout(tip._t);tip._t=setTimeout(function(){tip.classList.remove('on')},1600);}
+  function frame(now){
+    if(!on)return;
+    var p=Math.min(1,(now-t0)/hold);
+    if(bar)bar.style.width=(p*100).toFixed(2)+'%';
+    if(p>=1){go(1);if(cur===0){stop();tipMsg('已播完 · 按 P 重新播放');return;}t0=now;hold=curHold();}
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){on=true;t0=performance.now();hold=curHold();tipMsg('自动播放中 · 方向键接管');raf=requestAnimationFrame(frame);}
+  function stop(){on=false;cancelAnimationFrame(raf);if(bar)bar.style.width='0%';}
+  window.__tl={start:start,stop:stop,isOn:function(){return on}};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='p'||e.key==='P'){on?stop():start();}
+    else if(on&&(e.key.indexOf('Arrow')===0||e.key===' '||e.key==='PageDown'||e.key==='PageUp')){stop();}
+  });
+  document.addEventListener('click',function(e){if(on&&!e.target.closest('.nav'))stop();});
+  if(AUTO>0){setTimeout(start,AUTO*1000);}
+})();
+</script></body></html>

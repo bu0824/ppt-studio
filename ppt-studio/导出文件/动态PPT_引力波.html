@@ -1,0 +1,270 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>引力波：时空的涟漪</title><style>:root{--bg:#1F2858;--fg:#F5E168;--mut:#343F80;--acc:#E8D85C;--card:#1F2858;--bd:#343F80;--font:Segoe UI, Microsoft YaHei, sans-serif;--radius:6px}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--fg);font-family:var(--font)}
+.slide{position:absolute;inset:0;padding:8vh 9vw;display:none;flex-direction:column;justify-content:center}
+.slide.active{display:flex}
+.kicker{font-size:1.3vw;letter-spacing:.22em;color:var(--acc);text-transform:uppercase;margin-bottom:2vh}
+h1{font-size:5.4vw;margin:0;line-height:1.15;font-weight:700}
+.cover .line,.closing .line{width:8vw;height:5px;background:var(--acc);margin:3vh 0}
+.cover .meta{font-size:1.6vw;color:var(--mut)}
+.closing{text-align:center;align-items:center}.closing h1{font-size:6vw}.closing p{font-size:1.6vw;color:var(--mut)}
+.head{display:flex;align-items:center;gap:2vw;margin-bottom:5vh;border-bottom:2px solid var(--bd);padding-bottom:2vh}
+.head .idx{font-size:1.4vw;color:var(--acc);font-weight:700}
+.head h2{font-size:3vw;margin:0;line-height:1.2}
+.bl{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:2vh}
+.bl li{font-size:1.9vw;line-height:1.5;display:flex;align-items:flex-start;gap:1.5vw}
+.bl .dot{flex:none;width:2.4vw;height:2.4vw;border-radius:50%;background:var(--acc);color:var(--bg);display:grid;place-items:center;font-size:1vw;font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(18vw,1fr));gap:2vw}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:var(--radius);padding:2.4vw}
+.card .ct{font-size:1.8vw;font-weight:700;margin-bottom:1vh;color:var(--acc)}
+.card .cd{font-size:1.3vw;line-height:1.6;color:var(--mut)}
+.stats{display:flex;gap:3vw;flex-wrap:wrap}
+.stat{flex:1;min-width:14vw;text-align:center;border-right:2px solid var(--bd);padding:2vh 1vw}
+.stat:last-child{border:none}
+.stat .sv{font-size:5vw;font-weight:700;color:var(--acc);line-height:1}
+.stat .sl{font-size:1.4vw;color:var(--mut);margin-top:1.5vh}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:3vw}
+.cmp .col{border:2px solid var(--bd);border-radius:var(--radius);padding:2.4vw;background:var(--card)}
+.cmp h3{font-size:2vw;color:var(--acc);margin:0 0 2vh}
+.cmp ul{margin:0;padding-left:1.5vw}.cmp li{font-size:1.5vw;line-height:1.8}
+.tl{display:flex;flex-direction:column;gap:2.4vh;border-left:3px solid var(--acc);padding-left:3vw}
+.ti{display:flex;gap:2vw;align-items:baseline;position:relative}
+.ti:before{content:'';position:absolute;left:-3.5vw;top:.6vw;width:1vw;height:1vw;border-radius:50%;background:var(--acc)}
+.ti .tt{font-size:1.6vw;font-weight:700;color:var(--acc);min-width:8vw}
+.ti .tx{font-size:1.7vw}
+.pnum{position:absolute;bottom:3vh;right:4vw;font-size:1vw;color:var(--mut)}
+.nav{position:fixed;bottom:2vh;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:9;opacity:.35;transition:.2s}
+.nav:hover{opacity:1}.nav button{background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:6px;padding:6px 14px;font-size:13px;cursor:pointer}
+.imgwrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;min-height:0}
+.imgwrap img{max-width:100%;max-height:62vh;object-fit:contain;border-radius:var(--radius);border:2px solid var(--bd);box-shadow:0 12px 48px rgba(0,0,0,.35)}
+.imgwrap .imgcap{font-size:1.4vw;color:var(--mut)}
+.imgwrap .imgmiss{font-size:1.6vw;color:var(--mut);border:2px dashed var(--bd);border-radius:var(--radius);padding:6vh 8vw}
+@media(max-width:800px){h1{font-size:8vw}.bl li{font-size:3.5vw}.head h2{font-size:5vw}}
+
+/* 渐隐渐显：松柔过渡，苹果发布会基础转场 */
+.slide{opacity:0;transform:translateZ(0);transition:opacity .55s ease}
+.slide.active{opacity:1}
+/* 神奇移动：核心元素（标题/KPI）从下方平滑上移并淡入，近似 Magic Move */
+body.t-magic .slide .kicker,body.t-magic .slide h1,body.t-magic .slide .head h2,
+body.t-magic .slide .bigword,body.t-magic .slide .kpi{
+  transform:translateY(34px) scale(.96);opacity:0;
+  transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s ease;
+}
+body.t-magic .slide.active .kicker,body.t-magic .slide.active h1,
+body.t-magic .slide.active .head h2,body.t-magic .slide.active .bigword,
+body.t-magic .slide.active .kpi{transform:translateY(0) scale(1);opacity:1}
+/* 构件逐条出现：bullets / cards 依序显现 */
+body.t-build .slide.active .bl li,body.t-build .slide.active .card,
+body.t-build .slide.active .ti,body.t-build .slide.active .stat{
+  opacity:0;transform:translateY(18px);
+  animation:knBuild .5s ease forwards;
+}
+body.t-build .slide.active .bl li:nth-child(1),body.t-build .slide.active .card:nth-child(1),
+body.t-build .slide.active .ti:nth-child(1),body.t-build .slide.active .stat:nth-child(1){animation-delay:.12s}
+body.t-build .slide.active .bl li:nth-child(2),body.t-build .slide.active .card:nth-child(2),
+body.t-build .slide.active .ti:nth-child(2),body.t-build .slide.active .stat:nth-child(2){animation-delay:.26s}
+body.t-build .slide.active .bl li:nth-child(3),body.t-build .slide.active .card:nth-child(3),
+body.t-build .slide.active .ti:nth-child(3),body.t-build .slide.active .stat:nth-child(3){animation-delay:.40s}
+body.t-build .slide.active .bl li:nth-child(4),body.t-build .slide.active .card:nth-child(4),
+body.t-build .slide.active .ti:nth-child(4),body.t-build .slide.active .stat:nth-child(4){animation-delay:.54s}
+body.t-build .slide.active .bl li:nth-child(5),body.t-build .slide.active .card:nth-child(5),
+body.t-build .slide.active .ti:nth-child(5),body.t-build .slide.active .stat:nth-child(5){animation-delay:.68s}
+@keyframes knBuild{to{opacity:1;transform:translateY(0)}}
+
+/* ============ 科技转场族（基因驱动） ============ */
+/* 扫描线揭示：一道亮线自上而下扫过，内容随之显现 */
+body.t-scan .slide{opacity:0;clip-path:inset(0 0 100% 0);transition:clip-path .8s cubic-bezier(.3,.7,.2,1),opacity .3s}
+body.t-scan .slide.active{opacity:1;clip-path:inset(0 0 0 0)}
+body.t-scan .slide.active:after{content:'';position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 24px var(--acc);
+  animation:techScan .8s cubic-bezier(.3,.7,.2,1) forwards;pointer-events:none}
+@keyframes techScan{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+/* 故障闪现：RGB 错位 + 抖动，硬核科技 */
+body.t-glitch .slide{opacity:0;transition:opacity .12s}
+body.t-glitch .slide.active{opacity:1;animation:techGlitch .5s steps(2,end) 1}
+@keyframes techGlitch{
+  0%{opacity:0;transform:translate(0,0);filter:none}
+  20%{opacity:1;transform:translate(-6px,2px);filter:drop-shadow(4px 0 var(--acc)) drop-shadow(-4px 0 #ff2e88)}
+  40%{transform:translate(5px,-2px)}
+  60%{transform:translate(-3px,1px);filter:drop-shadow(-3px 0 var(--acc))}
+  80%{transform:translate(2px,0)}
+  100%{opacity:1;transform:translate(0,0);filter:none}}
+/* 全息浮现：缩放 + 发光，轻盈未来感 */
+body.t-hologram .slide{opacity:0;transform:scale(.94);filter:brightness(1.6);
+  transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1),filter .6s}
+body.t-hologram .slide.active{opacity:1;transform:scale(1);filter:brightness(1)}
+body.t-hologram .slide.active .head h2,body.t-hologram .slide.active h1{
+  text-shadow:0 0 18px var(--acc),0 0 42px var(--acc)}
+/* 打字机：标题逐字打出（配合 cursor） */
+body.t-typewriter .slide .head h2,body.t-typewriter .slide h1{
+  overflow:hidden;white-space:nowrap;width:0;
+  animation:typeIn 1.1s steps(40,end) forwards}
+body.t-typewriter .slide.active .head h2,body.t-typewriter .slide.active h1{
+  border-right:3px solid var(--acc)}
+@keyframes typeIn{to{width:100%}}
+/* 数据流入场：要点从右侧依次滑入 */
+body.t-dataflow .slide.active .bl li,body.t-dataflow .slide.active .card,
+body.t-dataflow .slide.active .ti,body.t-dataflow .slide.active .stat{
+  opacity:0;transform:translateX(36px);animation:dataIn .55s cubic-bezier(.2,.8,.2,1) forwards}
+body.t-dataflow .slide.active .bl li:nth-child(1),body.t-dataflow .slide.active .card:nth-child(1),
+body.t-dataflow .slide.active .ti:nth-child(1),body.t-dataflow .slide.active .stat:nth-child(1){animation-delay:.1s}
+body.t-dataflow .slide.active .bl li:nth-child(2),body.t-dataflow .slide.active .card:nth-child(2),
+body.t-dataflow .slide.active .ti:nth-child(2),body.t-dataflow .slide.active .stat:nth-child(2){animation-delay:.24s}
+body.t-dataflow .slide.active .bl li:nth-child(3),body.t-dataflow .slide.active .card:nth-child(3),
+body.t-dataflow .slide.active .ti:nth-child(3),body.t-dataflow .slide.active .stat:nth-child(3){animation-delay:.38s}
+body.t-dataflow .slide.active .bl li:nth-child(4),body.t-dataflow .slide.active .card:nth-child(4),
+body.t-dataflow .slide.active .ti:nth-child(4),body.t-dataflow .slide.active .stat:nth-child(4){animation-delay:.52s}
+body.t-dataflow .slide.active .bl li:nth-child(5),body.t-dataflow .slide.active .card:nth-child(5),
+body.t-dataflow .slide.active .ti:nth-child(5),body.t-dataflow .slide.active .stat:nth-child(5){animation-delay:.66s}
+@keyframes dataIn{to{opacity:1;transform:translateX(0)}}
+
+/* ============ 元素插入方式（由基因 insertion 参数注入 body class i-*） ============ */
+body.i-rise .slide.active .bl li,body.i-rise .slide.active .card,
+body.i-rise .slide.active .ti,body.i-rise .slide.active .stat{
+  opacity:0;transform:translateY(20px);animation:insRise .5s ease forwards}
+body.i-rise .slide.active .bl li:nth-child(2),body.i-rise .slide.active .card:nth-child(2){animation-delay:.14s}
+body.i-rise .slide.active .bl li:nth-child(3),body.i-rise .slide.active .card:nth-child(3){animation-delay:.28s}
+body.i-rise .slide.active .bl li:nth-child(4),body.i-rise .slide.active .card:nth-child(4){animation-delay:.42s}
+@keyframes insRise{to{opacity:1;transform:translateY(0)}}
+body.i-scan .slide.active .head,body.i-scan .slide.active .bl,body.i-scan .slide.active .cards{
+  opacity:0;clip-path:inset(0 100% 0 0);animation:insScan .7s cubic-bezier(.3,.7,.2,1) forwards}
+@keyframes insScan{to{opacity:1;clip-path:inset(0 0 0 0)}}
+body.i-glitch .slide.active .head h2,body.i-glitch .slide.active .bl li,body.i-glitch .slide.active .card{
+  animation:insGlitch .45s steps(2,end) both}
+@keyframes insGlitch{0%{opacity:0;transform:translateX(-8px)}50%{opacity:1;transform:translateX(6px);filter:drop-shadow(3px 0 var(--acc))}100%{opacity:1;transform:none;filter:none}}
+body.i-hologram .slide.active .card,body.i-hologram .slide.active .stat,body.i-hologram .slide.active .bigword{
+  animation:insHolo .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes insHolo{0%{opacity:0;transform:scale(.86) translateY(14px);filter:brightness(2)}100%{opacity:1;transform:none;filter:brightness(1)}}
+body.i-dataflow .slide.active .bl li,body.i-dataflow .slide.active .card{
+  opacity:0;transform:translateX(32px);animation:dataIn .55s cubic-bezier(.2,.8,.2,1) forwards}
+body.i-dataflow .slide.active .bl li:nth-child(2),body.i-dataflow .slide.active .card:nth-child(2){animation-delay:.16s}
+body.i-dataflow .slide.active .bl li:nth-child(3),body.i-dataflow .slide.active .card:nth-child(3){animation-delay:.32s}
+body.i-typewriter .slide.active .head h2,body.i-typewriter .slide.active h1{
+  overflow:hidden;white-space:nowrap;width:0;border-right:3px solid var(--acc);
+  animation:typeIn 1s steps(36,end) forwards}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;clip-path:none!important;opacity:1!important}}
+
+/* 氛围层永远在内容之下，且不拦截任何点击 */
+.amb{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.amb>*{position:absolute;inset:0}
+.amb canvas{width:100%;height:100%;display:block}
+.slide{z-index:1}
+.pnum,.nav{z-index:5}
+/* —— 银河光带 —— */
+body.a-nebula .amb i:nth-child(1){left:-30%;right:-30%;top:-12vh;height:62vh;border-radius:50%;
+  background:linear-gradient(100deg,transparent 0,var(--acc) 32%,transparent 72%);
+  filter:blur(70px);opacity:.26;animation:ambDrift1 26s ease-in-out infinite alternate}
+body.a-nebula .amb i:nth-child(2){left:-35%;right:-25%;bottom:-18vh;height:58vh;border-radius:50%;
+  background:linear-gradient(80deg,transparent 0,var(--mut) 42%,transparent 78%);
+  filter:blur(80px);opacity:.2;animation:ambDrift2 34s ease-in-out infinite alternate}
+@keyframes ambDrift1{0%{transform:translate3d(-4%,0,0) rotate(-6deg)}100%{transform:translate3d(6%,5vh,0) rotate(4deg)}}
+@keyframes ambDrift2{0%{transform:translate3d(5%,0,0) rotate(5deg)}100%{transform:translate3d(-6%,-4vh,0) rotate(-5deg)}}
+/* —— 极光流动 —— */
+body.a-aurora .amb i:nth-child(1){top:-25vh;left:-10%;width:70%;height:90vh;border-radius:50%;
+  background:var(--acc);filter:blur(110px);opacity:.16;animation:ambAur1 22s ease-in-out infinite alternate}
+body.a-aurora .amb i:nth-child(2){bottom:-30vh;right:-12%;width:75%;height:95vh;border-radius:50%;
+  background:var(--mut);filter:blur(120px);opacity:.14;animation:ambAur2 28s ease-in-out infinite alternate}
+body.a-aurora .amb i:nth-child(3){top:20vh;left:30%;width:45%;height:60vh;border-radius:50%;
+  background:var(--acc);filter:blur(130px);opacity:.09;animation:ambAur1 31s ease-in-out infinite alternate-reverse}
+@keyframes ambAur1{0%{transform:translate3d(-8%,-4%,0) scale(.9)}100%{transform:translate3d(10%,6%,0) scale(1.15)}}
+@keyframes ambAur2{0%{transform:translate3d(8%,4%,0) scale(1.1)}100%{transform:translate3d(-10%,-6%,0) scale(.88)}}
+/* —— 科技网格 —— */
+body.a-grid .amb i:nth-child(1){inset:-60px;
+  background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);
+  background-size:56px 56px;opacity:.42;animation:ambGrid 24s linear infinite}
+body.a-grid .amb i:nth-child(2){left:0;right:0;top:0;height:22vh;
+  background:linear-gradient(180deg,transparent,var(--acc) 55%,transparent);opacity:.1;
+  animation:ambSweep 9s cubic-bezier(.4,0,.6,1) infinite}
+@keyframes ambGrid{to{transform:translate3d(56px,56px,0)}}
+@keyframes ambSweep{0%{transform:translateY(-24vh)}100%{transform:translateY(108vh)}}
+/* —— 粒子 / 星野：canvas 绘制 —— */
+body.a-particles .amb canvas,body.a-starfield .amb canvas{opacity:.85}
+
+/* ============ 可读性保护：动效不压文字 ============ */
+body.has-amb .amb:after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 62% at 50% 50%,var(--bg) 0,transparent 78%);opacity:.62}
+body.has-amb .slide h1,body.has-amb .slide h2,body.has-amb .slide .bigword,
+body.has-amb .slide .kpi,body.has-amb .slide .sv,body.has-amb .slide .bl li,
+body.has-amb .slide .meta,body.has-amb .slide .cd,body.has-amb .slide .tx,
+body.has-amb .slide .kpi-label,body.has-amb .slide .sl{
+  text-shadow:0 2px 16px var(--bg),0 0 3px var(--bg)}
+body.has-amb .slide .card,body.has-amb .slide .col,body.has-amb .slide .stat{
+  background:color-mix(in srgb,var(--card) 84%,transparent);backdrop-filter:blur(8px)}
+body.has-amb .slide .head{border-bottom-color:color-mix(in srgb,var(--bd) 60%,transparent)}
+
+/* ============ 时间轴自动播放 ============ */
+.tlbar{position:fixed;left:0;right:0;bottom:0;height:3px;z-index:6;background:transparent;pointer-events:none}
+.tlbar b{display:block;height:100%;width:0;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.tltip{position:fixed;left:50%;bottom:7.5vh;transform:translateX(-50%);z-index:6;
+  font-size:12px;letter-spacing:.08em;color:var(--mut);background:color-mix(in srgb,var(--card) 88%,transparent);
+  border:1px solid var(--bd);border-radius:999px;padding:5px 14px;opacity:0;transition:opacity .35s;pointer-events:none}
+.tltip.on{opacity:.9}
+</style></head><body class="t-glitch i-glitch a-nebula has-amb" data-amb="nebula" data-autoplay="2.0"><div class="amb"><i></i><i></i><i></i></div><section class="slide" data-idx="0" data-hold="4.0"><div class="cover"><div class="kicker">科普分享</div><h1>引力波</h1><div class="line"></div><div class="meta">科普分享</div></div><div class="pnum">01 / 05</div></section><section class="slide" data-idx="1" data-hold="5.8"><div class="head"><span class="idx">02</span><h2>什么是引力波</h2></div><ul class="bl"><li><span class="dot">1</span>时空弯曲以波的形式传播</li><li><span class="dot">2</span>传播速度等于光速</li><li><span class="dot">3</span>携带宇宙深处的信息</li></ul><div class="pnum">02 / 05</div></section><section class="slide" data-idx="2" data-hold="6.0"><div class="head"><span class="idx">03</span><h2>关键数字</h2></div><div class="stats"><div class="stat"><div class="sv">10⁻²¹</div><div class="sl">相对长度变化</div></div><div class="stat"><div class="sv">2015</div><div class="sl">首次直接探测</div></div><div class="stat"><div class="sv">1.3亿</div><div class="sl">光年外双中子星</div></div></div><div class="pnum">03 / 05</div></section><section class="slide" data-idx="3" data-hold="6.3"><div class="head"><span class="idx">04</span><h2>两种探测方式</h2></div><div class="cmp"><div class="col"><h3>地面干涉仪</h3><ul><li>臂长公里级</li><li>灵敏度极高</li><li>受地面震动影响</li></ul></div><div class="col"><h3>空间干涉仪</h3><ul><li>臂长百万公里</li><li>避开地面噪声</li><li>发射成本高</li></ul></div></div><div class="pnum">04 / 05</div></section><section class="slide" data-idx="4" data-hold="4.4"><div class="closing"><h1>谢谢聆听</h1><div class="line"></div><p>我们正进入引力波天文学时代</p></div><div class="pnum">05 / 05</div></section><div class="nav"><button onclick="go(-1)">← 上一页</button><button onclick="go(1)">下一页 →</button></div><div class="tlbar"><b></b></div><div class="tltip"></div><script>
+let cur=0;const ss=document.querySelectorAll('.slide');ss[0]&&ss[0].classList.add('active');
+function go(d){if(!ss.length)return;ss[cur].classList.remove('active');cur=(cur+d+ss.length)%ss.length;ss[cur].classList.add('active')}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' ')go(1);if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1);if(e.key==='Home'){ss[cur].classList.remove('active');cur=0;ss[0].classList.add('active')}if(e.key==='End'){ss[cur].classList.remove('active');cur=ss.length-1;ss[cur].classList.add('active')}});
+let tx=0;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)go(dx<0?1:-1)});
+
+/* —— 氛围层 canvas：粒子聚散 / 深空星野 —— */
+(function(){
+  var cv=document.getElementById('ambCv');if(!cv)return;
+  var mode=document.body.getAttribute('data-amb');if(mode!=='particles'&&mode!=='starfield')return;
+  var g=cv.getContext('2d'),W=0,H=0,P=[],N=0;
+  var acc=(getComputedStyle(document.documentElement).getPropertyValue('--acc')||'#00d4ff').trim();
+  var mut=(getComputedStyle(document.documentElement).getPropertyValue('--mut')||'#8fa8c8').trim();
+  function rs(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;
+    N=Math.max(24,Math.min(mode==='starfield'?150:90,Math.round(W*H/16000)));
+    P=[];for(var i=0;i<N;i++)P.push({
+      x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*(mode==='starfield'?.16:.4),
+      vy:(Math.random()-.5)*(mode==='starfield'?.16:.4),
+      r:Math.random()*1.7+.5,a:Math.random()*.55+.2,ph:Math.random()*6.283});
+  }
+  rs();window.addEventListener('resize',rs);
+  var t=0;
+  function draw(){
+    t+=.016;g.clearRect(0,0,W,H);
+    for(var i=0;i<P.length;i++){
+      var p=P[i];p.x+=p.vx;p.y+=p.vy;
+      if(p.x<-10)p.x=W+10;if(p.x>W+10)p.x=-10;if(p.y<-10)p.y=H+10;if(p.y>H+10)p.y=-10;
+      var tw=mode==='starfield'?(0.55+0.45*Math.sin(t*1.6+p.ph)):1;
+      g.globalAlpha=p.a*tw;g.fillStyle=(i%5===0)?mut:acc;
+      g.beginPath();g.arc(p.x,p.y,p.r,0,6.2832);g.fill();
+      if(mode==='particles'){
+        for(var j=i+1;j<P.length;j++){
+          var q=P[j],dx=p.x-q.x,dy=p.y-q.y,d=dx*dx+dy*dy;
+          if(d<16900){g.globalAlpha=(1-d/16900)*.17;g.strokeStyle=acc;g.lineWidth=1;
+            g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke();}
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+/* —— 时间轴自动播放 —— */
+(function(){
+  var AUTO=parseFloat(document.body.getAttribute('data-autoplay')||'0');
+  var bar=document.querySelector('.tlbar b'),tip=document.querySelector('.tltip');
+  var sl=document.querySelectorAll('.slide');if(!sl.length)return;
+  var on=false,t0=0,raf=0,hold=6000;
+  function curHold(){var h=parseFloat(sl[cur].getAttribute('data-hold')||'6');return h*1000;}
+  function tipMsg(m){if(!tip)return;tip.textContent=m;tip.classList.add('on');
+    clearTimeout(tip._t);tip._t=setTimeout(function(){tip.classList.remove('on')},1600);}
+  function frame(now){
+    if(!on)return;
+    var p=Math.min(1,(now-t0)/hold);
+    if(bar)bar.style.width=(p*100).toFixed(2)+'%';
+    if(p>=1){go(1);if(cur===0){stop();tipMsg('已播完 · 按 P 重新播放');return;}t0=now;hold=curHold();}
+    raf=requestAnimationFrame(frame);
+  }
+  function start(){on=true;t0=performance.now();hold=curHold();tipMsg('自动播放中 · 方向键接管');raf=requestAnimationFrame(frame);}
+  function stop(){on=false;cancelAnimationFrame(raf);if(bar)bar.style.width='0%';}
+  window.__tl={start:start,stop:stop,isOn:function(){return on}};
+  document.addEventListener('keydown',function(e){
+    if(e.key==='p'||e.key==='P'){on?stop():start();}
+    else if(on&&(e.key.indexOf('Arrow')===0||e.key===' '||e.key==='PageDown'||e.key==='PageUp')){stop();}
+  });
+  document.addEventListener('click',function(e){if(on&&!e.target.closest('.nav'))stop();});
+  if(AUTO>0){setTimeout(start,AUTO*1000);}
+})();
+</script></body></html>
